@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using ApplicationUser = _bk12.Data.ApplicationUser;
 
@@ -26,6 +27,71 @@ namespace _bk12.Controllers
             _db = db;
             _userManager = userManager;
         }
+        private static object? GetColumnValue(DataRow row, params string[] candidates)
+        {
+            foreach (string colName in candidates)
+            {
+                if (row.Table.Columns.Contains(colName) && row[colName] != DBNull.Value)
+                {
+                    return row[colName];
+                }
+            }
+            return null;
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateMatch(int Match_ID, int Home_Club, int Away_Club, int Stadium_ID, DateTime Schedule, string? Add_Note, Guid? User_ID = null)
+        {
+            if (Match_ID is <= 0 || Home_Club is <= 0 || Away_Club is <= 0 || Stadium_ID is <= 0)
+            {
+                TempData["Error"] = "Invalid match details provided.";
+                return RedirectToAction(nameof(Approved), new { tab = "matches" });
+            }
+
+            if (Home_Club == Away_Club)
+            {
+                TempData["Error"] = "Home club and away club must be different.";
+                return RedirectToAction(nameof(Approved), new { tab = "matches" });
+            }
+
+            string? adminIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(adminIdClaim) || !Guid.TryParse(adminIdClaim, out Guid updatedUid))
+            {
+                TempData["Error"] = "Unable to identify the current admin user.";
+                return RedirectToAction(nameof(Approved), new { tab = "matches" });
+            }
+
+            Guid targetUserId = User_ID ?? Guid.Empty;
+            if (targetUserId == Guid.Empty)
+            {
+                SqlParameter[] lookupParams = _db.CreateParams(("@Match_ID", Match_ID));
+                var matchDt = (DataTable)await _db.ExecuteDB("GET_MATCH_BY_ID", lookupParams, returnTable: true);
+                if (matchDt != null && matchDt.Rows.Count > 0 && matchDt.Rows[0]["User_ID"] != DBNull.Value)
+                {
+                    targetUserId = Guid.Parse(matchDt.Rows[0]["User_ID"].ToString()!);
+                }
+            }
+
+            DateTime now = DateTime.Now;
+
+            SqlParameter[] parameters = _db.CreateParams(
+                ("@Match_ID", Match_ID),
+                ("@Home_Club", Home_Club),
+                ("@Away_Club", Away_Club),
+                ("@Stadium_ID", Stadium_ID),
+                ("@User_ID", targetUserId),
+                ("@Schedule", Schedule),
+                ("@Updated_Date", now),
+                ("@Updated_UID", updatedUid),
+                ("@Add_Note", (object?)Add_Note ?? DBNull.Value)
+            );
+
+            await _db.ExecuteDB("EDIT_MATCH", parameters, returnTable: false);
+
+            TempData["Success"] = "Match updated successfully.";
+            return RedirectToAction(nameof(Approved), new { tab = "matches" });
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetMatchJson(int id)
         {
@@ -93,7 +159,7 @@ namespace _bk12.Controllers
                 pendingRequests.Add(new ClubRequest
                 {
                     Id = Convert.ToInt32(row["Club_Request_ID"]),
-                    UserId = row["User_ID"] != DBNull.Value ? (Guid?)Guid.Parse(row["User_ID"].ToString()!) : null,
+                    UserName = row["UserName"] as string,
                     Request_Type = row["Request_Type"] as string,
                     ClubId = row["Club_ID"] != DBNull.Value ? (int?)Convert.ToInt32(row["Club_ID"]) : null,
                     ClubName = row["Club_Name"] as string,
@@ -107,7 +173,223 @@ namespace _bk12.Controllers
             return View(pendingRequests);
         }
 
+        private static object? GetCol(DataRow row, params string[] names)
+        {
+            foreach (var name in names)
+            {
+                if (row.Table.Columns.Contains(name) && row[name] != DBNull.Value)
+                    return row[name];
+            }
+            return null;
+        }
 
+        private static int ResolveClubId(DataRow row, DataTable? clubsDt, params string[] idCols)
+        {
+            var rawId = GetCol(row, idCols);
+            if (rawId != null && int.TryParse(rawId.ToString(), out int parsedId) && parsedId > 0)
+                return parsedId;
+
+            var rawName = GetCol(row, "Home_Club_Name", "Away_Club_Name", "Home_Club", "Away_Club")?.ToString();
+            if (!string.IsNullOrWhiteSpace(rawName) && clubsDt != null)
+            {
+                foreach (DataRow c in clubsDt.Rows)
+                {
+                    string? cName = GetCol(c, "Club_Name")?.ToString();
+                    if (string.Equals(cName?.Trim(), rawName.Trim(), StringComparison.OrdinalIgnoreCase))
+                    {
+                        return Convert.ToInt32(GetCol(c, "Club_ID") ?? 0);
+                    }
+                }
+            }
+            return 0;
+        }
+
+        private static int ResolveStadiumId(DataRow row, DataTable? stadiumsDt)
+        {
+            var rawId = GetCol(row, "Stadium_ID", "StadiumId");
+            if (rawId != null && int.TryParse(rawId.ToString(), out int parsedId) && parsedId > 0)
+                return parsedId;
+
+            var rawName = GetCol(row, "Stadium_Name", "Stadium")?.ToString();
+            if (!string.IsNullOrWhiteSpace(rawName) && stadiumsDt != null)
+            {
+                foreach (DataRow s in stadiumsDt.Rows)
+                {
+                    string? sName = GetCol(s, "Stadium_Name")?.ToString();
+                    if (string.Equals(sName?.Trim(), rawName.Trim(), StringComparison.OrdinalIgnoreCase))
+                    {
+                        return Convert.ToInt32(GetCol(s, "Stadium_ID") ?? 0);
+                    }
+                }
+            }
+            return 0;
+        }
+
+        private Guid GetCurrentAdminGuid()
+        {
+            string? rawId = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? User.FindFirstValue("UserId")
+                ?? User.FindFirstValue("User_ID")
+                ?? User.FindFirstValue("sub");
+
+            return Guid.TryParse(rawId, out Guid guid) ? guid : Guid.Empty;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> MatchEdit(int id)
+        {
+            if (id <= 0)
+                return RedirectToAction(nameof(Approved), new { tab = "matches" });
+
+            var clubsDt = (DataTable)await _db.ExecuteDB("GET_APPROVED_CLUBS", Array.Empty<SqlParameter>(), returnTable: true);
+            var stadiumsDt = (DataTable)await _db.ExecuteDB("GET_APPROVED_STADIUMS", Array.Empty<SqlParameter>(), returnTable: true);
+
+            SqlParameter[] matchParams = _db.CreateParams(("@Match_ID", id));
+            var matchDt = (DataTable)await _db.ExecuteDB("GET_MATCH_BY_ID", matchParams, returnTable: true);
+
+            if (matchDt == null || matchDt.Rows.Count == 0)
+            {
+                TempData["Error"] = $"Match #{id} was not found.";
+                return RedirectToAction(nameof(Approved), new { tab = "matches" });
+            }
+
+            DataRow row = matchDt.Rows[0];
+
+            int homeClubId = ResolveClubId(row, clubsDt, "Home_Club_ID", "HomeClubId", "Home_Club");
+            int awayClubId = ResolveClubId(row, clubsDt, "Away_Club_ID", "AwayClubId", "Away_Club");
+            int stadiumId = ResolveStadiumId(row, stadiumsDt);
+
+            DateTime schedule = DateTime.Now.AddDays(1);
+            var schedVal = GetCol(row, "Schedule", "Match_Date", "MatchDate", "Date");
+            if (schedVal != null && DateTime.TryParse(schedVal.ToString(), out DateTime parsedSched))
+                schedule = parsedSched;
+
+            bool inactive = false;
+            var inactiveVal = GetCol(row, "Inactive", "IsInactive");
+            if (inactiveVal != null)
+                inactive = inactiveVal is bool b ? b : Convert.ToInt32(inactiveVal) != 0;
+
+            string note = GetCol(row, "Add_Note", "Note", "Notes")?.ToString() ?? string.Empty;
+            string userIdStr = GetCol(row, "User_ID", "UserId", "Requested_By_UID")?.ToString() ?? Guid.Empty.ToString();
+
+            ViewBag.ClubsTable = clubsDt;
+            ViewBag.StadiumsTable = stadiumsDt;
+            ViewBag.Match_ID = Convert.ToInt32(GetCol(row, "Match_ID", "MatchId") ?? id);
+            ViewBag.Home_Club = homeClubId;
+            ViewBag.Away_Club = awayClubId;
+            ViewBag.Stadium_ID = stadiumId;
+            ViewBag.User_ID = userIdStr;
+            ViewBag.Schedule = schedule;
+            ViewBag.Inactive = inactive;
+            ViewBag.Add_Note = note;
+            ViewBag.StatusText = GetCol(row, "Status")?.ToString() ?? (inactive ? "Inactive" : "Active");
+
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MatchEdit(int Match_ID,int Home_Club,int Away_Club,int Stadium_ID,Guid User_ID,DateTime Schedule,string? Add_Note)
+        {
+            if (Match_ID <= 0 || Home_Club <= 0 || Away_Club <= 0 || Stadium_ID <= 0)
+            {
+                TempData["Error"] = "Please select valid Home Club, Away Club, and Stadium.";
+                return RedirectToAction(nameof(MatchEdit), new { id = Match_ID });
+            }
+
+            if (Home_Club == Away_Club)
+            {
+                TempData["Error"] = "Home club and away club cannot be the same.";
+                return RedirectToAction(nameof(MatchEdit), new { id = Match_ID });
+            }
+
+            if (DateTime.Now >= Schedule)
+            {
+                TempData["Error"] = "Match schedule must be in the future.";
+                return RedirectToAction(nameof(MatchEdit), new { id = Match_ID });
+            }
+
+            Guid updatedUid = GetCurrentAdminGuid();
+            if (updatedUid == Guid.Empty)
+            {
+                TempData["Error"] = "Admin user ID (GUID) was not found in claims.";
+                return RedirectToAction(nameof(MatchEdit), new { id = Match_ID });
+            }
+
+            SqlParameter[] parameters = _db.CreateParams(
+                ("@Match_ID", Match_ID),
+                ("@Home_Club", Home_Club),
+                ("@Away_Club", Away_Club),
+                ("@Stadium_ID", Stadium_ID),
+                ("@User_ID", User_ID),
+                ("@Schedule", Schedule),
+                ("@Updated_Date", DateTime.Now),
+                ("@Updated_UID", updatedUid),
+                ("@Add_Note", (object?)Add_Note ?? DBNull.Value)
+            );
+
+            var resultDt = (DataTable)await _db.ExecuteDB("EDIT_MATCH", parameters, returnTable: true);
+
+            bool success = false;
+            string resultCode = string.Empty;
+
+            if (resultDt != null && resultDt.Rows.Count > 0)
+            {
+                DataRow r = resultDt.Rows[0];
+                var sVal = GetCol(r, "Success");
+                success = sVal != null && Convert.ToInt32(sVal) == 1;
+                resultCode = GetCol(r, "Result")?.ToString() ?? string.Empty;
+            }
+
+            if (!success)
+            {
+                TempData["Error"] = resultCode switch
+                {
+                    "INVALID_SCHEDULE" => "Cannot edit a match scheduled in the past.",
+                    "STADIUM_UNAVAILABLE" => "Stadium has a conflicting match or request within 4 hours.",
+                    "MATCH_NOT_UPDATED" => "Match row was not updated.",
+                    _ => "Unable to update match."
+                };
+                return RedirectToAction(nameof(MatchEdit), new { id = Match_ID });
+            }
+
+            TempData["Success"] = "Match updated successfully.";
+            return RedirectToAction(nameof(Approved), new { tab = "matches" });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleMatchStatus(int id, string? returnTo = "matches")
+        {
+            if (id <= 0)
+            {
+                TempData["Error"] = "Invalid match ID.";
+                return RedirectToAction(nameof(Approved), new { tab = "matches" });
+            }
+
+            Guid updatedUid = GetCurrentAdminGuid();
+            if (updatedUid == Guid.Empty)
+            {
+                TempData["Error"] = "Admin user ID (GUID) was not found in claims.";
+                return string.Equals(returnTo, "edit", StringComparison.OrdinalIgnoreCase)
+                    ? RedirectToAction(nameof(MatchEdit), new { id })
+                    : RedirectToAction(nameof(Approved), new { tab = "matches" });
+            }
+
+            SqlParameter[] parameters = _db.CreateParams(
+                ("@Match_ID", id),
+                ("@Updated_UID", updatedUid)
+            );
+
+            await _db.ExecuteDB("TOGGLE_MATCH_STATUS", parameters, returnTable: false);
+
+            TempData["Success"] = $"Match #{id} status toggled.";
+
+            if (string.Equals(returnTo, "edit", StringComparison.OrdinalIgnoreCase))
+                return RedirectToAction(nameof(MatchEdit), new { id });
+
+            return RedirectToAction(nameof(Approved), new { tab = "matches" });
+        }
         private MatchRequest MapMatchRequest(DataRow row, DataTable table)
         {
             string ResolveImagePath(string columnName, string defaultPath)

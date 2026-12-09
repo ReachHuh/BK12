@@ -37,6 +37,7 @@ builder.Services.AddScoped<RoleSessionService>();
 builder.Services.AddScoped<Connection>();
 builder.Services.AddScoped<KHQRService>();
 builder.Services.AddHttpClient<BakongService>();
+builder.Services.AddScoped<PaymentVerificationService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

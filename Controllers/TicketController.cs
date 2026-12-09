@@ -4,9 +4,7 @@ using _bk12.Services.Payment;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
-using Microsoft.Identity.Client;
 using System.Data;
-using static Org.BouncyCastle.Math.EC.ECCurve;
 using System.Security.Claims;
 
 namespace _bk12.Controllers
@@ -17,13 +15,20 @@ namespace _bk12.Controllers
         private readonly KHQRService _khqrService;
         private readonly BakongService _bakongService;
         private readonly IConfiguration _config;
+        private readonly PaymentVerificationService _paymentVerificationService;
 
-        public TicketController(Connection db, KHQRService khqrService,BakongService bakongService,IConfiguration config)
+        public TicketController(
+            Connection db,
+            KHQRService khqrService,
+            BakongService bakongService,
+            IConfiguration config,
+            PaymentVerificationService paymentVerificationService)
         {
             _db = db;
             _khqrService = khqrService;
             _bakongService = bakongService;
             _config = config;
+            _paymentVerificationService = paymentVerificationService;
         }
 
         [HttpGet]
@@ -73,18 +78,21 @@ namespace _bk12.Controllers
 
             return View(viewModel);
         }
-        
+
         private async Task<object> CreateAndEncodeTicket(int saleId, int matchId, string zoneName, Guid groupUid)
         {
+
+
+            var _dt = (DataTable)await _db.ExecuteDB("REMOVE_UNASSIGNED_TICKETS", returnTable: true);
+
             SqlParameter[] parameters = _db.CreateParams(
-                ("@Sale_ID", saleId),
                 ("@Group_UID", groupUid),
                 ("@Match_ID", matchId),
-                ("@Zone", zoneName)
+                ("@Zone", zoneName),
+                ("@Sale_ID", saleId)
             );
 
-            var dt = (DataTable)await _db.ExecuteDB(
-                "CREATE_TICKET", parameters, returnTable: true);
+            var dt = (DataTable)await _db.ExecuteDB("CREATE_TICKET", parameters, returnTable: true);
 
             Guid ticketUid = Guid.Parse(dt.Rows[0]["Ticket_UID"].ToString()!);
 
@@ -114,7 +122,7 @@ namespace _bk12.Controllers
             }
             SqlParameter[] param = _db.CreateParams(
                 ("@Ticket_UID", scanneduid)
-                );
+            );
             var dt = (DataTable)await _db.ExecuteDB("VERIFY_TICKET_CODE", param, returnTable: true);
 
             if (dt == null || dt.Rows.Count == 0)
@@ -123,10 +131,14 @@ namespace _bk12.Controllers
             }
 
             string resultText = dt.Rows[0]["Result"]?.ToString() ?? "Ticket Not Found";
-            int ticketCount = dt.Columns.Contains("TicketCount") && dt.Rows[0]["TicketCount"] != DBNull.Value? Convert.ToInt32(dt.Rows[0]["TicketCount"]): 1;
+            int ticketCount = dt.Columns.Contains("TicketCount") && dt.Rows[0]["TicketCount"] != DBNull.Value
+                ? Convert.ToInt32(dt.Rows[0]["TicketCount"])
+                : 1;
 
             bool isSuccess = resultText.Equals("Ticket valid", StringComparison.OrdinalIgnoreCase);
-            string displayMessage = isSuccess && ticketCount > 1? $"{resultText} ({ticketCount} Group Tickets Admitted)": resultText;
+            string displayMessage = isSuccess && ticketCount > 1
+                ? $"{resultText} ({ticketCount} Group Tickets Admitted)"
+                : resultText;
 
             return Json(new { success = isSuccess, message = displayMessage });
         }
@@ -158,7 +170,6 @@ namespace _bk12.Controllers
             return Json(new { success, message = result });
         }
 
-
         [HttpPost]
         [Authorize]
         public async Task<IActionResult> InitiateKhqrPayment(int matchId, int zoneA_Qty, int zoneB_Qty)
@@ -175,20 +186,28 @@ namespace _bk12.Controllers
                 });
             }
 
+            decimal zoneAPrice = _config.GetValue<decimal>("TicketPricing:ZoneA");
+            decimal zoneBPrice = _config.GetValue<decimal>("TicketPricing:ZoneB");
 
-            decimal zoneAPrice =
-                _config.GetValue<decimal>("TicketPricing:ZoneA");
-            decimal zoneBPrice =
-                _config.GetValue<decimal>("TicketPricing:ZoneB");
+            decimal amount = (zoneA_Qty * zoneAPrice) + (zoneB_Qty * zoneBPrice);
 
-            decimal amount =
-                (zoneA_Qty * zoneAPrice) +
-                (zoneB_Qty * zoneBPrice);
+            string? userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userIdClaim) || !Guid.TryParse(userIdClaim, out Guid userId))
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "User session is invalid. Please log in again."
+                });
+            }
 
-            Guid userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
-            SqlParameter[] saleParams = _db.CreateParams(("@User_ID", userId),("@Sale_Amount", amount));
+            SqlParameter[] saleParams = _db.CreateParams(
+                ("@User_ID", userId),
+                ("@Sale_Amount", amount),
+                ("@Match_ID", matchId)
+            );
 
-            var saleDt = (DataTable)await _db.ExecuteDB("SALE_CREATE", saleParams,returnTable: true);
+            var saleDt = (DataTable)await _db.ExecuteDB("SALE_CREATE", saleParams, returnTable: true);
 
             if (saleDt == null || saleDt.Rows.Count == 0)
             {
@@ -220,13 +239,11 @@ namespace _bk12.Controllers
                 );
             }
 
-            // merchant information
             string accountId = _config["Bakong:AccountId"]!;
             string merchantId = _config["Bakong:MerchantId"]!;
             string acquiringBank = _config["Bakong:AcquiringBank"]!;
             string merchantName = _config["Bakong:MerchantName"] ?? "BK12";
 
-            //QR expires after 3 minutes
             DateTime expiresAt = DateTime.UtcNow.AddMinutes(3);
             var khqr = _khqrService.GenerateMerchant(
                 accountId,
@@ -236,23 +253,28 @@ namespace _bk12.Controllers
                 amount,
                 expiresAt
             );
+
             SqlParameter[] khqrParams = _db.CreateParams(
-            ("@Sale_ID", saleId),
-            ("@KHQR_Payload", khqr.Payload),
-            ("@QR_MD5", khqr.MD5));
+                ("@Sale_ID", saleId),
+                ("@KHQR_Payload", khqr.Payload),
+                ("@QR_MD5", khqr.MD5)
+            );
 
             await _db.ExecuteDB(
                 "SAVE_SALEKHQR",
                 khqrParams,
                 returnTable: true
             );
-            Console.WriteLine(khqr.Payload);
-            Console.WriteLine(khqr.MD5);
-            string qrBase64 = "data:image/png;base64," +Convert.ToBase64String(khqr.QRImage);
+
+            string qrBase64 = "data:image/png;base64," + Convert.ToBase64String(khqr.QRImage);
 
             return Json(new
             {
                 success = true,
+                saleId,
+                md5 = khqr.MD5,
+                zoneAPrice = zoneAPrice.ToString("0.00"),
+                zoneBPrice = zoneBPrice.ToString("0.00"),
                 amount = amount.ToString("0.00"),
                 zoneA = zoneA_Qty,
                 zoneB = zoneB_Qty,
@@ -261,7 +283,6 @@ namespace _bk12.Controllers
                 expiresAt = expiresAt.ToString("o")
             });
         }
-
 
         [HttpPost]
         [Authorize]
@@ -281,6 +302,26 @@ namespace _bk12.Controllers
             }
 
             return Json(new { success = false, message = "Wire your DB finalize + ticket QR payload here." });
+        }
+
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> VerifyPayment(int saleId)
+        {
+            string? userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userIdClaim) || !Guid.TryParse(userIdClaim, out Guid userId))
+            {
+                return Json(new
+                {
+                    success = false,
+                    status = "Error",
+                    message = "User session is invalid."
+                });
+            }
+
+            var result = await _paymentVerificationService.VerifyAsync(saleId, userId);
+            
+            return Json(result);
         }
     }
 }

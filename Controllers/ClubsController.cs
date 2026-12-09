@@ -578,7 +578,7 @@ namespace _bk12.Controllers
                 pendingRequests.Add(new ClubRequest
                 {
                     Id = Convert.ToInt32(row["Club_Request_ID"]),
-                    UserId = row["User_ID"] != DBNull.Value ? (Guid?)Guid.Parse(row["User_ID"].ToString()!) : null,
+                    UserName = row["UserName"] as string,
                     Request_Type = row["Request_Type"] as string,
                     ClubId = row["Club_ID"] != DBNull.Value ? (int?)Convert.ToInt32(row["Club_ID"]) : null,
                     ClubName = row["Club_Name"] as string,

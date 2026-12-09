@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+<link rel="stylesheet" href="~/css/sidebar.css" />
 <style>
     :root {
         --navy-deepest: #04071C;
@@ -179,9 +179,6 @@
         }
     }
 
-    /* ════════════════════════════════════════
-           SECTION HEADER
-        ════════════════════════════════════════ */
     .section-header {
         display: flex;
         align-items: center;
@@ -216,9 +213,6 @@
             letter-spacing: 0.05em;
         }
 
-    /* ════════════════════════════════════════
-           MATCH CARDS
-        ════════════════════════════════════════ */
     .match-card {
         position: relative;
         background: linear-gradient(165deg, var(--navy-panel) 0%, var(--navy-deep) 100%);
@@ -855,9 +849,7 @@
     }
 </div>
 
-<!-- ════════════════════════════════════════
-     STADIUM LOCATION MODAL
-════════════════════════════════════════ -->
+<!-- location -->
 <div class="modal fade" id="indexMapModal" tabindex="-1" aria-labelledby="indexMapModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-xl">
         <div class="modal-content text-white overflow-hidden"

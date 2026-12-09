@@ -1,0 +1,216 @@
+﻿:root {
+    --sb-bg: #0a0a2e;
+    --sb-bg-soft: #12123e;
+    --sb-text: #ffffff;
+    --sb-muted: #8b8fa3;
+    --sb-gold: #e9a93b;
+    --sb-gold-soft: rgba(233, 169, 59, .15);
+    --sb-brown: #6b5238;
+    --sb-hover: rgba(255, 255, 255, .07);
+    --sb-radius: 10px;
+    --sb-width: 250px;
+}
+
+/* ---------- Layout shell ---------- */
+html, body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.app-shell {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: stretch;
+}
+
+.app-content {
+    flex: 1;
+    min-width: 0; /* keeps wide tables from breaking layout */
+    padding: 1.5rem;
+}
+
+/* ---------- Sidebar base ---------- */
+.sidebar {
+    flex: 0 0 var(--sb-width);
+    width: var(--sb-width);
+    background: var(--sb-bg);
+    color: var(--sb-text);
+    padding: 1.25rem .75rem 2rem;
+    font-family: "Segoe UI", Inter, system-ui, sans-serif;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-brown) transparent;
+}
+
+    .sidebar::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+        background: var(--sb-brown);
+        border-radius: 3px;
+    }
+
+    .sidebar ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .sidebar a,
+    .admin-menu-toggle {
+        display: flex;
+        align-items: center;
+        gap: .9rem;
+        color: var(--sb-text);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: .95rem;
+    }
+
+    .sidebar i.bi {
+        font-size: 1.1rem;
+        width: 1.4rem;
+        text-align: center;
+        color: var(--sb-gold);
+        flex-shrink: 0;
+    }
+
+/* ---------- Section headers (Admin / Club Owner / User) ---------- */
+.sidebar-section {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 1.4rem .5rem .5rem;
+    padding: 0 .6rem;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--sb-muted);
+}
+
+    /* small gold tick before each section title */
+    .sidebar-section::before {
+        content: "";
+        width: 14px;
+        height: 2px;
+        background: var(--sb-gold);
+        border-radius: 2px;
+        flex-shrink: 0;
+    }
+
+/* ---------- Flat link lists ---------- */
+.sidebar-list a {
+    margin: 2px .5rem;
+    padding: .75rem .9rem;
+    border-radius: var(--sb-radius);
+    transition: background .15s ease, padding-left .15s ease;
+    border: 1px solid transparent;
+}
+
+    .sidebar-list a:hover {
+        background: var(--sb-hover);
+        padding-left: 1.15rem;
+    }
+
+    .sidebar-list a.active {
+        background: var(--sb-gold-soft);
+        border: 1px solid var(--sb-gold);
+        box-shadow: inset 3px 0 0 var(--sb-gold), 0 0 12px rgba(233, 169, 59, .35);
+    }
+
+/* ---------- Admin menu (collapsible card) ---------- */
+.admin-menu {
+    margin: 0 .5rem;
+    background: linear-gradient(160deg, #7a5c3e, var(--sb-brown));
+    border: 1px solid rgba(233, 169, 59, .25);
+    border-radius: var(--sb-radius);
+    overflow: hidden;
+}
+
+.admin-menu-toggle {
+    width: 100%;
+    background: none;
+    border: 0;
+    padding: .85rem 1rem;
+    color: var(--sb-text);
+    cursor: pointer;
+    font-weight: 700;
+}
+
+    .admin-menu-toggle span {
+        flex: 1;
+    }
+
+    .admin-menu-toggle .caret {
+        font-size: .8rem;
+        width: auto;
+        color: var(--sb-gold);
+        transition: transform .2s ease;
+    }
+
+.admin-menu:not(.open) .caret {
+    transform: rotate(180deg);
+}
+
+.admin-submenu {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height .25s ease;
+}
+
+.admin-menu.open .admin-submenu {
+    max-height: 400px;
+    padding-bottom: .5rem;
+}
+
+.admin-submenu a {
+    margin: 1px .5rem;
+    padding: .6rem .8rem .6rem 1.4rem;
+    border-radius: calc(var(--sb-radius) - 4px);
+    transition: background .15s ease;
+    border: 1px solid transparent;
+}
+
+.bk-shell {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    flex: 1 0 auto;
+    width: 100%;
+}
+
+    .bk-shell > .sidebar {
+        flex: 0 0 var(--sb-width);
+        width: var(--sb-width);
+    }
+
+    .bk-shell > .bk-content {
+        flex: 1 1 auto;
+        min-width: 0; /* prevents wide tables from breaking the row */
+    }
+
+
+.admin-submenu a:hover,
+.admin-submenu a.active {
+    background: rgba(0, 0, 0, .22);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 768px) {
+    .app-shell {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        flex-basis: auto;
+    }
+}

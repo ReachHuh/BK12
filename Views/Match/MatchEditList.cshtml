@@ -4,58 +4,7 @@
     ViewData["Title"] = "Match Requests Management";
 }
 
-<style>
-    body {
-        background-color: #04071C;
-        color: #f8fafc;
-    }
-
-    .container-custom {
-        max-width: 1200px;
-        margin: 0 auto;
-    }
-
-    .card-custom {
-        background-color: #050A2E;
-        border: 1px solid rgba(227, 166, 73, 0.4);
-        border-radius: 16px;
-        padding: 30px;
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
-    }
-
-    .table-dark-custom {
-        background-color: #04071C;
-        color: #f8fafc;
-        border-color: rgba(227, 166, 73, 0.2);
-    }
-
-        .table-dark-custom th {
-            background-color: #050A2E;
-            color: #E3A649;
-            border-bottom: 2px solid rgba(227, 166, 73, 0.4);
-        }
-
-        .table-dark-custom td {
-            background-color: #04071C;
-            color: #f8fafc;
-            border-color: rgba(227, 166, 73, 0.1);
-            vertical-align: middle;
-        }
-
-    .btn-gold {
-        background-color: #E3A649;
-        color: #04071C;
-        font-weight: bold;
-        border: none;
-        border-radius: 8px;
-        padding: 8px 16px;
-    }
-
-        .btn-gold:hover {
-            background-color: #d2953e;
-            color: #04071C;
-        }
-</style>
+<link rel="stylesheet" href="~/css/match.css" />
 
 <div class="container my-5 container-custom">
     @if (TempData["Success"] != null)

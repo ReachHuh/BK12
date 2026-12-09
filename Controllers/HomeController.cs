@@ -18,6 +18,7 @@ namespace _bk12.Controllers
 
         public async Task<IActionResult> Index()
         {
+
             var matchTable = (DataTable)await _db.ExecuteDB("SHOW_MATCH_HOME", null, returnTable: true);
             var matches = new List<HomeMatchViewModel>();
 

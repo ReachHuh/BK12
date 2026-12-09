@@ -12,6 +12,9 @@
 
         [Column("User_ID")]
         public Guid? UserId { get; set; }
+        [Column("UserName")]
+        public string? UserName { get; set; }
+
 
         [Column("Request_Type")]
         public string Request_Type { get; set; } = string.Empty;

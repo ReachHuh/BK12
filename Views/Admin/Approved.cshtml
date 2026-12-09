@@ -397,6 +397,14 @@
                                         No notes
                                     </div>
                                 </div>
+
+                                <div id="editMatchLinkWrapper" class="col-12 mt-3 d-none text-end">
+                                    <a id="btnEditMatchPage"
+                                       href="#"
+                                       class="btn btn-warning fw-bold text-dark px-4 rounded-pill">
+                                        <i class="bi bi-pencil-square me-1"></i> Edit Match Info
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -404,37 +412,49 @@
             </div>
 
             <script>
-                          function showMatchDetails(matchId) {
-                              fetch('/Admin/GetMatchJson?id=' + matchId)
-                                   .then(response => response.json())
-                                    .then(data => {
-                                      if (data.success) {
-                                          document.getElementById('modalUser').innerText = data.requestedBy;
-                                           document.getElementById('modalApprovedBy').innerText = data.approvedBy;
+                        function showMatchDetails(matchId) {
+                            fetch('/Admin/GetMatchJson?id=' + matchId)
+                                .then(response => response.json())
+                                .then(data => {
+                                    if (data.success) {
+                                        document.getElementById('modalUser').innerText = data.requestedBy;
+                                        document.getElementById('modalApprovedBy').innerText = data.approvedBy;
                                         document.getElementById('modalDate').innerText = data.dateStr;
-                                          document.getElementById('modalTime').innerText = data.timeStr;
-                                         document.getElementById('modalStatus').innerText = data.status;
+                                        document.getElementById('modalTime').innerText = data.timeStr;
+                                        document.getElementById('modalStatus').innerText = data.status;
 
-                                           document.getElementById('modalHomeClub').innerText = data.homeClubName;
+                                        document.getElementById('modalHomeClub').innerText = data.homeClubName;
                                         document.getElementById('modalHomeLogo').src = data.homeClubLogo;
 
-                                          document.getElementById('modalAwayClub').innerText = data.awayClubName;
-                                            document.getElementById('modalAwayLogo').src = data.awayClubLogo;
+                                        document.getElementById('modalAwayClub').innerText = data.awayClubName;
+                                        document.getElementById('modalAwayLogo').src = data.awayClubLogo;
 
-                                         document.getElementById('modalStadium').innerText = data.stadiumName;
-                                            document.getElementById('modalStadiumLocation').innerText = data.stadiumLocation;
-                                           document.getElementById('modalStadiumImg').src = data.stadiumImg;
+                                        document.getElementById('modalStadium').innerText = data.stadiumName;
+                                        document.getElementById('modalStadiumLocation').innerText = data.stadiumLocation;
+                                        document.getElementById('modalStadiumImg').src = data.stadiumImg;
 
-                                         document.getElementById('modalNote').innerText = data.note || 'No notes';
+                                        document.getElementById('modalNote').innerText = data.note || 'No notes';
 
-                                          var myModal = new bootstrap.Modal(document.getElementById('matchDetailsModal'));
-                                                        myModal.show();
-                                                    } else {
+                                        const editWrapper = document.getElementById('editMatchLinkWrapper');
+                                        const editLink = document.getElementById('btnEditMatchPage');
+                                        const isUpcoming = (data.status || '').trim().toLowerCase() === 'upcoming';
+
+                                        if (isUpcoming) {
+                                            editLink.href = '/Admin/MatchEdit?id=' + encodeURIComponent(matchId);
+                                            editWrapper.classList.remove('d-none');
+                                        } else {
+                                            editLink.href = '#';
+                                            editWrapper.classList.add('d-none');
+                                        }
+
+                                        var myModal = new bootstrap.Modal(document.getElementById('matchDetailsModal'));
+                                        myModal.show();
+                                    } else {
                                         alert('Could not load match details.');
-                                                    }
-                                        })
-                                    .catch(err => console.error('Error fetching match details:', err));
-                               }
+                                    }
+                                })
+                                .catch(err => console.error('Error fetching match details:', err));
+                        }
             </script>
         }
     </div>

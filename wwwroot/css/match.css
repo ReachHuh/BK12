@@ -1,0 +1,271 @@
+﻿body {
+    background-color: #04071C;
+    color: #f8fafc;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.edit-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.edit-card {
+    background: linear-gradient(145deg, #050A2E, #04071C);
+    border: 1px solid rgba(227, 166, 73, 0.3);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+}
+
+    .edit-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, #E3A649, #b87d23);
+    }
+
+.form-label {
+    color: #E3A649;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+}
+
+.form-control, .form-select {
+    background-color: #04071C;
+    border: 1px solid rgba(227, 166, 73, 0.25);
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+    .form-control:focus, .form-select:focus {
+        background-color: #04071C;
+        border-color: #E3A649;
+        color: #f8fafc;
+        box-shadow: 0 0 0 0.25rem rgba(227, 166, 73, 0.2);
+    }
+
+    .form-control::placeholder {
+        color: rgba(248, 250, 252, 0.4);
+    }
+
+.btn-gold {
+    background: linear-gradient(135deg, #E3A649, #c7892b);
+    color: #04071C;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 30px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(227, 166, 73, 0.3);
+}
+
+    .btn-gold:hover {
+        background: linear-gradient(135deg, #f0b55b, #d5922e);
+        color: #04071C;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(227, 166, 73, 0.4);
+    }
+
+.btn-outline-custom {
+    border: 1px solid rgba(227, 166, 73, 0.4);
+    color: #E3A649;
+    border-radius: 10px;
+    padding: 12px 25px;
+    font-weight: 600;
+    background: transparent;
+    transition: all 0.3s ease;
+}
+
+    .btn-outline-custom:hover {
+        background-color: rgba(227, 166, 73, 0.1);
+        color: #f8fafc;
+        border-color: #E3A649;
+    }
+
+.badge-id {
+    background-color: rgba(227, 166, 73, 0.15);
+    color: #E3A649;
+    border: 1px solid rgba(227, 166, 73, 0.3);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.form-container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.card-custom {
+    background-color: #050A2E;
+    border: 1px solid rgba(227, 166, 73, 0.4);
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+.team-box {
+    background-color: #050A2E;
+    border: 1px solid rgba(227, 166, 73, 0.4);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+}
+
+.inner-preview-box {
+    background-color: #04071C;
+    border: 1px solid rgba(227, 166, 73, 0.3);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.preview-img {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    background-color: #050A2E;
+    border-radius: 10px;
+    padding: 6px;
+    border: 1.5px solid rgba(227, 166, 73, 0.6);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.stadium-preview-img {
+    width: 90px;
+    height: 65px;
+    object-fit: cover;
+    background-color: #050A2E;
+    border-radius: 8px;
+    border: 1.5px solid rgba(227, 166, 73, 0.6);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.vs-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 20;
+    pointer-events: none;
+}
+
+.vs-badge {
+    width: 46px;
+    height: 46px;
+    background-color: #04071C;
+    border: 2px solid #E3A649;
+    color: #E3A649;
+    font-weight: bold;
+    font-size: 0.9rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 15px rgba(227, 166, 73, 0.4);
+}
+
+.form-control, .form-select {
+    background-color: #04071C !important;
+    border: 1px solid rgba(227, 166, 73, 0.5) !important;
+    color: #ffffff !important;
+    border-radius: 8px;
+    padding: 10px 14px;
+    position: relative;
+    z-index: 5;
+    cursor: pointer;
+}
+
+    .form-control:focus, .form-select:focus {
+        border-color: #E3A649 !important;
+        box-shadow: 0 0 0 0.25rem rgba(227, 166, 73, 0.25) !important;
+    }
+
+.form-label {
+    color: #ffffff;
+    font-weight: 500;
+    margin-bottom: 6px;
+    font-size: 0.95rem;
+}
+
+.badge-home {
+    background-color: #E3A649;
+    color: #04071C;
+    font-weight: bold;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+}
+
+.badge-away {
+    background-color: transparent;
+    color: #93c5fd;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(59, 130, 246, 0.6);
+    font-size: 0.85rem;
+}
+
+textarea.form-control {
+    resize: none;
+    height: 110px;
+}
+.container-custom {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.card-custom {
+    background-color: #050A2E;
+    border: 1px solid rgba(227, 166, 73, 0.4);
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+.table-dark-custom {
+    background-color: #04071C;
+    color: #f8fafc;
+    border-color: rgba(227, 166, 73, 0.2);
+}
+
+    .table-dark-custom th {
+        background-color: #050A2E;
+        color: #E3A649;
+        border-bottom: 2px solid rgba(227, 166, 73, 0.4);
+    }
+
+    .table-dark-custom td {
+        background-color: #04071C;
+        color: #f8fafc;
+        border-color: rgba(227, 166, 73, 0.1);
+        vertical-align: middle;
+    }
+
+.btn-gold {
+    background-color: #E3A649;
+    color: #04071C;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+}
+
+    .btn-gold:hover {
+        background-color: #d2953e;
+        color: #04071C;
+    }

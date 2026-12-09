@@ -200,7 +200,7 @@
                             {
                                 <tr>
                                     <td class="font-monospace text-warning fw-bold">R-@item.Id.ToString("D3")</td>
-                                    <td>@item.UserId</td>
+                                    <td>@item.UserName</td>
                                     <td class="fw-bold text-white">@item.ClubName</td>
                                     <td>
                                         @if (item.Request_Type == "ClaimClub")
@@ -227,7 +227,7 @@
                                                 data-description="@item.Description"
                                                 data-logo="@item.Logo_Url"
                                                 data-date="@item.SubmittedDate.ToLocalTime().ToString("MMM d, yyyy h:mm tt")"
-                                                data-username="@item.UserId"
+                                                data-username="@item.UserName"
                                                 data-request-type="@item.Request_Type">
                                             <i class="bi bi-file-earmark-text me-1"></i> Review
                                         </button>

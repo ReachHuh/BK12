@@ -2,280 +2,70 @@
     ViewData["Title"] = "Ticket Scanner";
 }
 
-<style>
-    :root {
-        --navy-deepest: #04071C;
-        --navy-deep: #050A2E;
-        --navy-panel: #0A1135;
-        --gold: #E3A649;
-        --gold-soft: #F2C879;
-        --green: #22C55E;
-        --red: #EF4444;
-        --slate-text: #94A3B8;
-    }
+<link rel="stylesheet" href="~/css/ticket.css" />
 
-    body {
-        background: radial-gradient(circle at 50% -10%, #0B1440 0%, var(--navy-deepest) 55%);
-        color: #E2E8F0;
-        min-height: 100vh;
-    }
-
-    .scanner-card {
-        background: linear-gradient(160deg, var(--navy-panel) 0%, var(--navy-deep) 100%);
-        border: 1px solid rgba(227, 166, 73, 0.35);
-        border-radius: 24px;
-        padding: 32px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    }
-
-    .scanner-title {
-        color: #F1F5F9;
-        font-weight: 700;
-    }
-
-        .scanner-title .icon-gold {
-            color: var(--gold);
-        }
-
-    #reader {
-        border: 1px solid #1E2A55 !important;
-        border-radius: 16px;
-        overflow: hidden;
-        background: #030719;
-        position: relative;
-    }
-
-        #reader video {
-            border-radius: 16px;
-        }
-
-        /* html5-qrcode overlays */
-        #reader img,
-        #reader__scan_region {
-            border-radius: 16px;
-        }
-
-    .btn-gold-action {
-        background-color: var(--gold);
-        border: 2px solid var(--gold);
-        color: var(--navy-deepest);
-        font-weight: 700;
-        border-radius: 50px;
-        padding: 10px 32px;
-        transition: all 0.2s ease;
-    }
-
-        .btn-gold-action:hover,
-        .btn-gold-action:focus-visible {
-            background-color: var(--gold-soft);
-            border-color: var(--gold-soft);
-            color: var(--navy-deepest);
-            transform: translateY(-1px);
-        }
-
-        .btn-gold-action:active {
-            transform: translateY(0);
-        }
-
-    .btn-outline-danger {
-        border-width: 2px;
-    }
-
-    /* ---- Semantic scan feedback ---- */
-    .scan-feedback {
-        border-radius: 16px;
-        padding: 14px 18px;
-        font-weight: 600;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        border: 1px solid transparent;
-        animation: feedbackIn 0.25s ease;
-    }
-
-    @@keyframes feedbackIn {
-        from {
-            opacity: 0;
-            transform: translateY(-6px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    .scan-feedback.is-info {
-        background: rgba(227, 166, 73, 0.12);
-        border-color: rgba(227, 166, 73, 0.4);
-        color: var(--gold-soft);
-    }
-
-    .scan-feedback.is-success {
-        background: rgba(34, 197, 94, 0.12);
-        border-color: rgba(34, 197, 94, 0.45);
-        color: #4ADE80;
-    }
-
-    .scan-feedback.is-error {
-        background: rgba(239, 68, 68, 0.12);
-        border-color: rgba(239, 68, 68, 0.45);
-        color: #FCA5A5;
-    }
-
-    .modal-content {
-        background: linear-gradient(160deg, var(--navy-panel) 0%, var(--navy-deep) 100%);
-        border: 1px solid rgba(227, 166, 73, 0.4);
-        border-radius: 20px;
-        color: #E2E8F0;
-    }
-
-    .modal-title {
-        color: #F1F5F9;
-    }
-
-        .modal-title .icon-gold {
-            color: var(--gold);
-        }
-
-    .ticket-status-label {
-        color: var(--slate-text);
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        margin-bottom: 4px;
-    }
-
-    #confirmTicketDetails {
-        color: var(--green);
-        font-size: 1.05rem;
-        line-height: 1.5;
-    }
-
-    /* ---- Scan stats strip ---- */
-    .scan-stats {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid #1E2A55;
-        border-radius: 14px;
-        padding: 12px 16px;
-    }
-
-        .scan-stats .stat-value {
-            font-size: 1.35rem;
-            font-weight: 700;
-            color: var(--gold);
-        }
-
-        .scan-stats .stat-label {
-            font-size: 0.75rem;
-            color: var(--slate-text);
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-        }
-
-    /* ---- Viewfinder corners ---- */
-    .viewfinder-frame {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        z-index: 5;
-    }
-
-    .corner {
-        position: absolute;
-        width: 34px;
-        height: 34px;
-        border: 3px solid var(--gold);
-        border-radius: 4px;
-    }
-
-        .corner.tl {
-            top: 14px;
-            left: 14px;
-            border-right: none;
-            border-bottom: none;
-        }
-
-        .corner.tr {
-            top: 14px;
-            right: 14px;
-            border-left: none;
-            border-bottom: none;
-        }
-
-        .corner.bl {
-            bottom: 14px;
-            left: 14px;
-            border-right: none;
-            border-top: none;
-        }
-
-        .corner.br {
-            bottom: 14px;
-            right: 14px;
-            border-left: none;
-            border-top: none;
-        }
-</style>
-
-<div class="container my-5" style="max-width: 680px;">
-    <!-- Back Button -->
-    <div class="mb-3">
-        <a asp-controller="Home" asp-action="Index" class="text-decoration-none fw-semibold" style="color: var(--slate-text);">
-            <i class="bi bi-arrow-left me-1"></i> Back to Home
-        </a>
-    </div>
-
-    <div class="scanner-card">
-        <div class="text-center">
-            <h3 class="scanner-title mb-1">
-                <i class="bi bi-qr-code-scan me-2 icon-gold"></i>Gate Ticket Scanner
-            </h3>
-            <p class="mb-4" style="color: var(--slate-text); font-size: 0.9rem;">
-                Position the individual ticket or group pass QR code inside the frame.
-            </p>
+<div class="scan-page-shell">
+    <div class="container my-5" style="max-width: 680px;">
+        <!-- Back Button -->
+        <div class="mb-3">
+            <a asp-controller="Home" asp-action="Index" class="text-decoration-none fw-semibold" style="color: var(--slate-text);">
+                <i class="bi bi-arrow-left me-1"></i> Back to Home
+            </a>
         </div>
 
-        <!-- Scanner Viewfinder -->
-        <div class="position-relative mx-auto mb-3" style="width: 100%; max-width: 450px;">
-            <div id="reader"></div>
-            <div class="viewfinder-frame">
-                <div class="corner tl"></div>
-                <div class="corner tr"></div>
-                <div class="corner bl"></div>
-                <div class="corner br"></div>
+        <div class="scanner-card">
+            <div class="text-center">
+                <h3 class="scanner-title mb-1">
+                    <i class="bi bi-qr-code-scan me-2 icon-gold"></i>Gate Ticket Scanner
+                </h3>
+                <p class="mb-4" style="color: var(--slate-text); font-size: 0.9rem;">
+                    Position the individual ticket or group pass QR code inside the frame.
+                </p>
             </div>
-        </div>
 
-        <!-- Camera Controls -->
-        <div class="d-flex justify-content-center gap-3 mb-3">
-            <button type="button" id="startScanBtn" class="btn btn-gold-action d-none">
-                <i class="bi bi-camera-fill me-1"></i> Start Camera
-            </button>
-            <button type="button" id="stopScanBtn" class="btn btn-outline-danger rounded-pill px-4 fw-bold d-none">
-                <i class="bi bi-stop-fill me-1"></i> Stop Camera
-            </button>
-        </div>
-
-        <!-- Scan Feedback Area -->
-        <div id="scanResultAlert" class="scan-feedback d-none mb-3" role="alert" aria-live="polite">
-            <i id="feedbackIcon" class="bi"></i>
-            <span id="feedbackText"></span>
-        </div>
-
-        <!-- Session Stats -->
-        <div class="scan-stats d-flex justify-content-around text-center">
-            <div>
-                <div class="stat-value" id="admittedCount">0</div>
-                <div class="stat-label">Admitted</div>
+            <!-- Scanner Viewfinder -->
+            <div class="position-relative mx-auto mb-3" style="width: 100%; max-width: 450px;">
+                <div id="reader"
+                     data-verify-url="@Url.Action("VerifyScannedCode", "Ticket")"
+                     data-commit-url="@Url.Action("CommitScannedCode", "Ticket")"></div>
+                <div class="viewfinder-frame">
+                    <div class="corner tl"></div>
+                    <div class="corner tr"></div>
+                    <div class="corner bl"></div>
+                    <div class="corner br"></div>
+                </div>
             </div>
-            <div>
-                <div class="stat-value" id="rejectedCount">0</div>
-                <div class="stat-label">Rejected</div>
+
+            <!-- Camera Controls -->
+            <div class="d-flex justify-content-center gap-3 mb-3">
+                <button type="button" id="startScanBtn" class="btn btn-gold-action d-none">
+                    <i class="bi bi-camera-fill me-1"></i> Start Camera
+                </button>
+                <button type="button" id="stopScanBtn" class="btn btn-outline-danger rounded-pill px-4 fw-bold d-none">
+                    <i class="bi bi-stop-fill me-1"></i> Stop Camera
+                </button>
             </div>
-            <div>
-                <div class="stat-value" id="sessionCount">0</div>
-                <div class="stat-label">Scanned</div>
+
+            <!-- Scan Feedback Area -->
+            <div id="scanResultAlert" class="scan-feedback d-none mb-3" role="alert" aria-live="polite">
+                <i id="feedbackIcon" class="bi"></i>
+                <span id="feedbackText"></span>
+            </div>
+
+            <!-- Session Stats -->
+            <div class="scan-stats d-flex justify-content-around text-center">
+                <div>
+                    <div class="stat-value" id="admittedCount">0</div>
+                    <div class="stat-label">Admitted</div>
+                </div>
+                <div>
+                    <div class="stat-value" id="rejectedCount">0</div>
+                    <div class="stat-label">Rejected</div>
+                </div>
+                <div>
+                    <div class="stat-value" id="sessionCount">0</div>
+                    <div class="stat-label">Scanned</div>
+                </div>
             </div>
         </div>
     </div>
@@ -311,207 +101,5 @@
 
 @section Scripts {
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-
-    <script>
-        let html5QrCode;
-        let isProcessing = false;
-        let lastScannedCode = null;
-        let lastScanTime = 0;
-        let pendingScanUid = null;
-        let confirmModalInstance = null;
-
-        // Session counters
-        const stats = { admitted: 0, rejected: 0, scanned: 0 };
-
-        document.addEventListener("DOMContentLoaded", function() {
-
-            const alertBox = document.getElementById('scanResultAlert');
-            const feedbackIcon = document.getElementById('feedbackIcon');
-            const feedbackText = document.getElementById('feedbackText');
-            const startBtn = document.getElementById('startScanBtn');
-            const stopBtn = document.getElementById('stopScanBtn');
-            const confirmBtn = document.getElementById('btnConfirmScan');
-            const cancelBtn = document.getElementById('btnCancelScan');
-            const confirmDetails = document.getElementById('confirmTicketDetails');
-
-            const verifyUrl = '@Url.Action("VerifyScannedCode", "Ticket")';
-            const commitUrl = '@Url.Action("CommitScannedCode", "Ticket")';
-
-            confirmModalInstance = new bootstrap.Modal(
-                document.getElementById('scanConfirmModal')
-            );
-
-            html5QrCode = new Html5Qrcode("reader");
-
-            async function sendRequest(url, uid) {
-                const formData = new URLSearchParams();
-                formData.append('scanneduid', uid);
-
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: formData.toString()
-                });
-
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(result.message || `HTTP ${response.status}`);
-                }
-                return result;
-            }
-
-            function updateStats() {
-                document.getElementById('admittedCount').textContent = stats.admitted;
-                document.getElementById('rejectedCount').textContent = stats.rejected;
-                document.getElementById('sessionCount').textContent = stats.scanned;
-            }
-
-            async function qrCodeSuccessCallback(decodedText) {
-                const now = Date.now();
-
-                if (isProcessing ||
-                    (decodedText === lastScannedCode && now - lastScanTime < 5000)) {
-                    return;
-                }
-
-                isProcessing = true;
-                lastScannedCode = decodedText;
-                lastScanTime = now;
-                stats.scanned++;
-                updateStats();
-
-                showScanFeedback('info', 'Checking ticket validity...');
-
-                try {
-                    const result = await sendRequest(verifyUrl, decodedText);
-
-                    if (!result.success) {
-                        stats.rejected++;
-                        updateStats();
-                        showScanFeedback('error', result.message);
-                        isProcessing = false;
-                        return;
-                    }
-
-                    if (html5QrCode.isScanning) {
-                        await html5QrCode.pause();
-                    }
-
-                    pendingScanUid = decodedText;
-                    confirmDetails.textContent = result.message;
-                    confirmModalInstance.show();
-
-                } catch (err) {
-                    console.error("Verification error:", err);
-                    stats.rejected++;
-                    updateStats();
-                    showScanFeedback('error', 'Verification failed: ' + err.message);
-                    isProcessing = false;
-                }
-            }
-
-            confirmBtn.addEventListener('click', async function() {
-                if (!pendingScanUid || !isProcessing) return;
-
-                confirmBtn.disabled = true;
-                cancelBtn.disabled = true;
-
-                try {
-                    const result = await sendRequest(commitUrl, pendingScanUid);
-
-                    if (result.success) {
-                        stats.admitted++;
-                        showScanFeedback('success', result.message);
-                    } else {
-                        stats.rejected++;
-                        showScanFeedback('error', result.message);
-                    }
-                    updateStats();
-
-                } catch (err) {
-                    console.error("Commit error:", err);
-                    showScanFeedback('error', 'Failed to admit ticket: ' + err.message);
-                } finally {
-                    confirmBtn.disabled = false;
-                    cancelBtn.disabled = false;
-                    confirmModalInstance.hide();
-                }
-            });
-
-            cancelBtn.addEventListener('click', function() {
-                stats.rejected++;
-                updateStats();
-                showScanFeedback('error', 'Ticket admission cancelled.');
-                confirmModalInstance.hide();
-            });
-
-            document.getElementById('scanConfirmModal')
-                .addEventListener('hidden.bs.modal', function() {
-                    pendingScanUid = null;
-                    isProcessing = false;
-
-                    if (html5QrCode) {
-                        try {
-                            html5QrCode.resume();
-                        } catch (err) {
-                            console.error("Scanner resume error:", err);
-                        }
-                    }
-                });
-
-            const config = {
-                fps: 10,
-                qrbox: { width: 250, height: 250 }
-            };
-
-            function startScanner() {
-                if (html5QrCode.isScanning) return;
-
-                html5QrCode.start(
-                    { facingMode: "environment" },
-                    config,
-                    qrCodeSuccessCallback
-                ).then(() => {
-                    startBtn.classList.add('d-none');
-                    stopBtn.classList.remove('d-none');
-                }).catch((err) => {
-                    console.error("Camera error:", err);
-                    showScanFeedback('error', 'Camera access denied or unavailable.');
-                    startBtn.classList.remove('d-none');
-                    stopBtn.classList.add('d-none');
-                });
-            }
-
-            function stopScanner() {
-                if (html5QrCode && html5QrCode.isScanning) {
-                    html5QrCode.stop().then(() => {
-                        stopBtn.classList.add('d-none');
-                        startBtn.classList.remove('d-none');
-                    }).catch(err => {
-                        console.error("Scanner stop error:", err);
-                    });
-                }
-            }
-
-            startBtn.addEventListener('click', startScanner);
-            stopBtn.addEventListener('click', stopScanner);
-
-            function showScanFeedback(type, message) {
-                // type: 'info' | 'success' | 'error'
-                alertBox.classList.remove('d-none', 'is-info', 'is-success', 'is-error');
-                alertBox.classList.add('is-' + type);
-
-                const icons = {
-                    info: 'bi-hourglass-split',
-                    success: 'bi-check-circle-fill',
-                    error: 'bi-x-circle-fill'
-                };
-                feedbackIcon.className = 'bi ' + icons[type];
-                feedbackText.textContent = message;
-            }
-
-            startScanner();
-        });
-    </script>
+    <script src="~/js/ticket.js"></script>
 }
