@@ -1,4 +1,5 @@
-﻿@model _bk12.Models.MatchTicketViewModel
+@model _bk12.Models.MatchTicketViewModel
+@using System.Globalization
 
 @{
     ViewData["Title"] = "Match Ticket Booking";
@@ -6,111 +7,20 @@
     var isOngoing = Model.Schedule <= DateTime.Now;
     var statusText = isOngoing ? "Ongoing" : "Upcoming";
     var statusClass = isOngoing ? "is-live" : "is-upcoming";
+
+    decimal zoneAPrice = ViewBag.ZoneAPrice is decimal za ? za : 0.01m;
+    decimal zoneBPrice = ViewBag.ZoneBPrice is decimal zb ? zb : 0.25m;
 }
 
-<link rel="stylesheet" href="~/css/ticket.css" />
+<link rel="stylesheet" href="~/css/ticket.css"  asp-append-version="true" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&family=Nunito+Sans:wght@500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<style>
-    .match-hero-banner {
-        background-image: linear-gradient(135deg, rgba(4, 7, 28, 0.88), rgba(4, 7, 28, 0.98)), url('@stadiumBg');
-    }
+<link rel="stylesheet" href="~/css/ticket-match.css" asp-append-version="true" />
 
-    /* Bakong KHQR modal background & card */
-    #khqrPaymentModal .modal-dialog {
-        max-width: 340px;
-    }
-
-    #khqrPaymentModal .modal-content {
-        background: transparent !important;
-        border: 0 !important;
-        box-shadow: none !important;
-    }
-
-    .khqr-card {
-        --khqr-red: #E1232E;
-        width: 100%;
-        overflow: hidden;
-        background: #fff;
-        border-radius: 20px;
-        box-shadow: 0 14px 34px rgba(0, 0, 0, .4);
-        color: #000;
-        font-family: "Nunito Sans", Arial, sans-serif;
-    }
-
-    .khqr-card__header {
-        position: relative;
-        height: 56px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--khqr-red);
-    }
-
-        .khqr-card__header::after {
-            content: '';
-            position: absolute;
-            top: calc(100% - 2px);
-            right: -1px;
-            width: calc(9% + 1px);
-            aspect-ratio: 1;
-            background: var(--khqr-red);
-            clip-path: polygon(0 0, 100% 0, 100% 100%);
-        }
-
-    .khqr-card__logo {
-        display: block;
-        width: 42%;
-        max-width: 112px;
-        height: auto;
-        object-fit: contain;
-    }
-
-    .khqr-card__body {
-        padding: 18px 24px 20px;
-    }
-
-    .khqr-card__qr-wrap {
-        position: relative;
-        width: 205px;
-        height: 205px;
-        margin: 0 auto;
-        display: grid;
-        place-items: center;
-    }
-
-    .khqr-card__dollar {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        border: 3.5px solid #fff;
-        background: #000;
-        color: #fff;
-        font-size: 0.95rem;
-        font-weight: 700;
-        line-height: 1;
-        display: grid;
-        place-items: center;
-        pointer-events: none;
-    }
-
-    .khqr-card__meta {
-        margin-top: 12px;
-        padding-top: 10px;
-        border-top: 1px dashed #c7c7c7;
-        font-size: 0.8rem;
-        color: #222;
-    }
-</style>
-
-<div class="match-hero-banner">
+<div class="match-hero-banner" style="--stadium-bg: url('@stadiumBg');">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="container hero-content" style="max-width: 900px;">
@@ -181,7 +91,9 @@
     </div>
 
     <form id="bookingForm" asp-controller="Ticket" asp-action="InitiateKhqrPayment" method="post"
-          data-verify-url="@Url.Action("VerifyPayment", "Ticket")">
+          data-verify-url="@Url.Action("VerifyPayment", "Ticket")"
+          data-zone-a-price="@zoneAPrice.ToString("0.00", CultureInfo.InvariantCulture)"
+          data-zone-b-price="@zoneBPrice.ToString("0.00", CultureInfo.InvariantCulture)">
         @Html.AntiForgeryToken()
         <input type="hidden" name="matchId" value="@Model.Match_ID" />
 
@@ -190,7 +102,8 @@
                 <div class="zone-card">
                     <div>
                         <img src="/images/Zone%20A%20%E2%80%93%20Gold@2x.png" alt="Zone A Ticket" class="ticket-sample-img" onerror="this.onerror=null; this.src='/image/placeholder';" />
-                        <h5 class="fw-bold text-white mb-3" style="font-family: 'Oswald', sans-serif; letter-spacing: 0.05em;">Zone A</h5>
+                        <h5 class="fw-bold text-white mb-1" style="font-family: 'Oswald', sans-serif; letter-spacing: 0.05em;">Zone A</h5>
+                        <div class="text-warning fw-bold mb-3">$@zoneAPrice.ToString("0.00") <span class="text-white-50 small fw-normal">/ ticket</span></div>
                     </div>
                     <div class="counter-control mx-auto">
                         <button type="button" class="btn-counter btn-minus" onclick="updateCount('zoneA', -1)">-</button>
@@ -205,7 +118,8 @@
                 <div class="zone-card">
                     <div>
                         <img src="/images/Zone%20B%20%E2%80%93%20Blue@2x.png" alt="Zone B Ticket" class="ticket-sample-img" onerror="this.onerror=null; this.src='/image/placeholder';" />
-                        <h5 class="fw-bold text-white mb-3" style="font-family: 'Oswald', sans-serif; letter-spacing: 0.05em;">Zone B</h5>
+                        <h5 class="fw-bold text-white mb-1" style="font-family: 'Oswald', sans-serif; letter-spacing: 0.05em;">Zone B</h5>
+                        <div class="text-info fw-bold mb-3">$@zoneBPrice.ToString("0.00") <span class="text-white-50 small fw-normal">/ ticket</span></div>
                     </div>
                     <div class="counter-control mx-auto">
                         <button type="button" class="btn-counter btn-minus" onclick="updateCount('zoneB', -1)">-</button>
@@ -217,25 +131,55 @@
             </div>
         </div>
 
-        <div class="text-center mt-4">
-            <p id="bookingError" class="text-danger small fw-bold mb-2 d-none"></p>
-            <p class="text-white-50 small mb-3">Maximum 20 tickets per transaction &bull; Pay via Bakong KHQR</p>
-            <button type="submit" id="btnContinue" class="btn btn-gold-continue shadow">Continue Booking</button>
+        <!-- Live Price Calculator Above Button / QR -->
+        <div class="price-calc-box mb-4">
+            <div class="d-flex justify-content-between small text-white-50 mb-1">
+                <span>Zone A (<span id="calcZoneAQty">0</span> &times; $@zoneAPrice.ToString("0.00"))</span>
+                <span id="calcZoneASubtotal" class="text-white">$0.00</span>
+            </div>
+            <div class="d-flex justify-content-between small text-white-50 mb-2">
+                <span>Zone B (<span id="calcZoneBQty">0</span> &times; $@zoneBPrice.ToString("0.00"))</span>
+                <span id="calcZoneBSubtotal" class="text-white">$0.00</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary">
+                <span class="fw-bold text-white">Total (<span id="calcTotalQty">0</span> tickets)</span>
+                <span id="calcTotalPrice" class="fs-4 fw-bold text-warning">$0.00</span>
+            </div>
         </div>
-    </form>
-</div>
 
-<div class="modal fade" id="khqrPaymentModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="khqrPaymentModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 340px;">
-        <div class="modal-content text-white" style="background: transparent !important; border: 0 !important; box-shadow: none !important;">
-            <h5 class="visually-hidden" id="khqrPaymentModalLabel">KHQR Payment</h5>
+        <div id="checkoutActionArea" class="text-center">
+            <p id="bookingError" class="text-danger small fw-bold mb-2 d-none"></p>
+            <p class="text-white-50 small mb-3">Max 20 tickets per order &bull; Max 3 KHQR every 10 mins &bull; Pay via Bakong KHQR</p>
+            @if (User.IsInRole("User"))
+            {
+                <div class="form-check d-flex justify-content-center align-items-start gap-2 mb-3 text-start">
+                    <input class="form-check-input mt-1" type="checkbox" id="termsAccepted" name="termsAccepted" value="true" required />
+                    <label class="form-check-label text-white-50 small" for="termsAccepted">
+                        I agree to the <a asp-controller="Home" asp-action="Terms" target="_blank" rel="noopener" class="text-warning">Terms of Service</a>, including the receipt requirement for purchase support.
+                    </label>
+                </div>
+                <button type="submit" id="btnContinue" class="btn btn-gold-continue shadow">Generate KHQR</button>
+            }
+            else if (User.Identity?.IsAuthenticated == true)
+            {
+                <p class="text-white-50 small">Ticket purchases are available to customer accounts. Switch to your User role to continue.</p>
+            }
+            else
+            {
+                <p class="text-white-50 small">Sign in to a customer account before buying tickets.</p>
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-gold-continue shadow">Sign in to continue</a>
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-warning ms-2">Create account</a>
+            }
+        </div>
+
+        <!-- Inline KHQR Card (replaces the button once generated) -->
+        <div id="khqrInlinePanel" class="khqr-inline-panel d-none">
             <span id="receiptSaleRef" class="d-none"></span>
             <div id="receiptLineItems" class="d-none"></div>
 
             <div class="khqr-card">
                 <div class="khqr-card__header">
                     <img src="~/images/about/Whitelogo.png" alt="KHQR" class="khqr-card__logo" />
-                    <button type="button" class="btn-close btn-close-white position-absolute end-0 me-3" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
                 <div class="khqr-card__body text-center">
@@ -257,11 +201,10 @@
 
                         <div class="mt-2">
                             <div id="khqrTimerText" class="small fw-semibold" style="color: #E1232E;"></div>
-                            <div id="khqrPollStatus" class="d-none"></div>
+                            <div id="khqrPollStatus" class="text-muted small mt-1"></div>
                         </div>
                     </div>
 
-                    <!-- Paid confirmation checkmark -->
                     <div id="khqrPaidSuccessView" class="d-none py-3">
                         <div class="paid-check-badge mb-3">
                             <i class="bi bi-check-lg"></i>
@@ -277,17 +220,21 @@
                     <p id="khqrError" class="text-danger small fw-bold mt-2 mb-0 d-none"></p>
 
                     <div class="d-flex justify-content-center align-items-center gap-2 mt-3 pt-2" style="border-top: 1.5px dashed #e0e0e0;">
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" id="btnResetKhqr" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Change Qty</button>
                         <button type="button" id="btnViewTickets" class="btn btn-sm btn-success rounded-pill px-4 fw-bold d-none">
                             <i class="bi bi-qr-code me-1"></i> View Tickets
+                        </button>
+                        <button type="button" id="btnDownloadReceipt" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold d-none">
+                            <i class="bi bi-download me-1"></i> Download Receipt
                         </button>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </form>
 </div>
 
+<!-- Stadium Map Modal -->
 <div class="modal fade" id="mapModal" data-map-url="@Model.Map_Url" tabindex="-1" aria-labelledby="mapModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-xl">
         <div class="modal-content text-white overflow-hidden"
@@ -330,6 +277,7 @@
     </div>
 </div>
 
+<!-- Ticket Pass Modal (after payment confirmed) -->
 <div class="modal fade" id="qrTicketModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="qrTicketModalLabel" aria-hidden="true">
     <div id="qrModalDialog" class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content text-white" style="background-color: #050A2E; border: 2px solid #E3A649; border-radius: 20px;">
@@ -361,5 +309,5 @@
 </div>
 
 @section Scripts {
-    <script src="~/js/ticket.js"></script>
+    <script src="~/js/ticket.js" asp-append-version="true"></script>
 }

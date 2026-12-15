@@ -1,0 +1,76 @@
+.terms-page {
+    width: min(100% - 2rem, 960px);
+    margin: 2rem auto 4rem;
+    color: #e8edf8;
+}
+
+.terms-hero {
+    padding: clamp(1.75rem, 5vw, 3.5rem);
+    border: 1px solid rgba(227, 166, 73, .48);
+    border-radius: 1.25rem;
+    background: linear-gradient(135deg, #0b1538, #05091d 72%);
+}
+
+.terms-kicker {
+    color: #e3a649;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+}
+
+.terms-hero h1 {
+    margin: .65rem 0;
+    color: #fff;
+    font-size: clamp(2rem, 6vw, 3.25rem);
+    font-weight: 800;
+}
+
+.terms-hero p,
+.terms-content p {
+    color: #aeb8cc;
+    line-height: 1.75;
+}
+
+.terms-hero p {
+    max-width: 42rem;
+    margin: 0;
+}
+
+.terms-content {
+    margin-top: 1.25rem;
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    border: 1px solid #18264a;
+    border-radius: 1.25rem;
+    background: #070d25;
+}
+
+.terms-content section + section {
+    margin-top: 1.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(174, 184, 204, .16);
+}
+
+.terms-content h2 {
+    margin-bottom: .65rem;
+    color: #f2b84b;
+    font-size: clamp(1.05rem, 3vw, 1.3rem);
+    font-weight: 700;
+}
+
+.terms-content p:last-child {
+    margin-bottom: 0;
+}
+
+.terms-contact {
+    display: inline-flex;
+    gap: .4rem;
+    margin-top: .75rem;
+    color: #f2b84b;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.terms-contact:hover {
+    color: #ffd37a;
+    text-decoration: underline;
+}

@@ -1,4 +1,4 @@
-﻿@model _bk12.Models.ClubRequestViewModel
+@model _bk12.Models.ClubRequestViewModel
 
 @{
     ViewData["Title"] = "Edit Club Information";
@@ -15,7 +15,7 @@
                     <p class="text-light-50" style="color: #cbd5e1;">Update club details, branding, or assign ownership.</p>
                 </div>
 
-                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data" data-ajax-form>
                     @Html.AntiForgeryToken()
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
                     <input type="hidden" name="club_ID" value="@Model.Club_ID" />
@@ -28,7 +28,7 @@
                                 <label class="form-label fw-bold mb-3" style="color: #E3A649;">Club Logo Preview</label>
 
                                 <div class="mb-3 d-flex justify-content-center align-items-center rounded" style="height: 160px; background-color: #02040D; border: 1px solid #081278; overflow: hidden;">
-                                    <img id="logoPreview" src="@(!string.IsNullOrEmpty(Model.Logo_Url) ? Model.Logo_Url : "/images/default-club.png")" alt="Logo Preview" class="img-fluid" style="max-height: 150px; object-fit: contain;" />
+                                    <img id="logoPreview" data-default-logo="@(!string.IsNullOrEmpty(Model.Logo_Url) ? Model.Logo_Url : "/images/default-club.png")" src="@(!string.IsNullOrEmpty(Model.Logo_Url) ? Model.Logo_Url : "/images/default-club.png")" alt="Logo Preview" class="img-fluid" style="max-height: 150px; object-fit: contain;" />
                                 </div>
 
                                 <div class="text-start">
@@ -98,35 +98,9 @@
     </div>
 </div>
 
-<link rel="stylesheet" href="~/css/club.css" />
+<link rel="stylesheet" href="~/css/club.css"  asp-append-version="true" />
 
 @section Scripts {
-    <script>
-        const logoFileInput = document.getElementById('logoFileInput');
-        const logoUrlInput = document.getElementById('logoUrlInput');
-        const logoPreview = document.getElementById('logoPreview');
-
-        logoFileInput.addEventListener('change', function(event) {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    logoPreview.src = e.target.result;
-                }
-                reader.readAsDataURL(file);
-                logoUrlInput.value = '';
-            }
-        });
-
-        logoUrlInput.addEventListener('input', function(event) {
-            const url = event.target.value.trim();
-            if (url) {
-                logoPreview.src = url;
-                logoFileInput.value = '';
-            } else {
-                logoPreview.src = '@(string.IsNullOrEmpty(Model.Logo_Url) ? "/images/default-club.png" : Model.Logo_Url)';
-            }
-        });
-    </script>
+    <script src="~/js/club-image-preview.js" asp-append-version="true"></script>
     <partial name="_ValidationScriptsPartial" />
 }

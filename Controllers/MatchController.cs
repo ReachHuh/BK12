@@ -1,5 +1,5 @@
 ﻿using _bk12.Data;
-using _bk12.Models; // Ensure your models namespace is included
+using _bk12.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -79,10 +79,14 @@ namespace _bk12.Controllers
             if (!ModelState.IsValid)
             {
                 await PopulateClubsAndStadiumsViewBags();
+                if (AjaxFormResponse.IsAjax(Request))
+                    return AjaxFormResponse.ValidationFailure(this, "The match request could not be submitted.");
                 return View("MatchRequest");
             }
 
             TempData["Success"] = "Match request submitted successfully and is awaiting admin approval.";
+            if (AjaxFormResponse.IsAjax(Request))
+                return AjaxFormResponse.Success(this, TempData["Success"]!.ToString()!, Url.Action(nameof(MatchRequest)));
             return RedirectToAction(nameof(MatchRequest));
         }
 
@@ -210,6 +214,8 @@ namespace _bk12.Controllers
             if (!ModelState.IsValid)
             {
                 await PopulateClubsAndStadiumsViewBags();
+                if (AjaxFormResponse.IsAjax(Request))
+                    return AjaxFormResponse.ValidationFailure(this, "The match request could not be saved.");
                 return View("MatchRequestEdit", model);
             }
 
@@ -217,6 +223,8 @@ namespace _bk12.Controllers
                 ? "Match updated successfully."
                 : "Match edit request submitted successfully and is awaiting admin approval.";
 
+            if (AjaxFormResponse.IsAjax(Request))
+                return AjaxFormResponse.Success(this, TempData["Success"]!.ToString()!, Url.Action(nameof(MatchEditList)));
             return RedirectToAction(nameof(MatchEditList));
         }
 

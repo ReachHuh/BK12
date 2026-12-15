@@ -1,56 +1,75 @@
-﻿@model _bk12.Views.Shared._sidebarModel
+@model _bk12.Views.Shared._sidebarModel
 
 @{
-    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
-    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
 
-    string Active(string c, string a = null) =>
-        controller.Equals(c, StringComparison.OrdinalIgnoreCase) &&
-        (a == null || action.Equals(a, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+    string Active(string targetController, string? targetAction = null) =>
+        controller.Equals(targetController, StringComparison.OrdinalIgnoreCase) &&
+        (targetAction is null || action.Equals(targetAction, StringComparison.OrdinalIgnoreCase))
+            ? "active"
+            : string.Empty;
 
     bool isAdmin = User.IsInRole("Admin");
-    bool isClubOwner = isAdmin || User.IsInRole("ClubOwner");
-
-    // Users get the "User" section (adjust condition as needed)
-    bool isUser = User.IsInRole("User") || User.Identity?.IsAuthenticated == true;
+    bool isClubOwner = User.IsInRole("ClubOwner");
+    bool isUser = User.IsInRole("User");
+    bool isStaff = User.IsInRole("Staff");
+    bool canManageMatchesAndVenues = isAdmin || isClubOwner;
 }
 
-<nav class="sidebar" aria-label="Main navigation">
-
+<nav class="sidebar" id="mainSidebar" aria-label="Main navigation">
     @if (isAdmin)
     {
         <div class="admin-menu open" id="adminMenu">
             <button type="button" class="admin-menu-toggle" id="adminMenuToggle" aria-expanded="true">
-                <i class="bi bi-shield-lock-fill"></i>
+                <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
                 <span>Administration</span>
-                <i class="bi bi-caret-down-fill caret"></i>
+                <i class="bi bi-caret-down-fill caret" aria-hidden="true"></i>
             </button>
             <ul class="admin-submenu">
-                <li><a asp-controller="Home" asp-action="About" class="@Active("Home", "About")"><i class="bi bi-person-fill"></i>User</a></li>
-                <li><a asp-controller="Admin" asp-action="Approvals" class="@Active("Admin", "Approvals")"><i class="bi bi-calendar2-event-fill"></i>Approvals</a></li>
-                <li><a asp-controller="Admin" asp-action="Approved" class="@Active("Admin", "Approved")"><i class="bi bi-database-fill-gear"></i>Approved</a></li>
+                <li><a asp-controller="Admin" asp-action="AssignRole" class="@Active("Admin", "AssignRole")"><i class="bi bi-person-fill" aria-hidden="true"></i>Assign Roles</a></li>
+                <li><a asp-controller="Admin" asp-action="Approvals" class="@Active("Admin", "Approvals")"><i class="bi bi-calendar2-event-fill" aria-hidden="true"></i>Approvals</a></li>
+                <li><a asp-controller="Admin" asp-action="Approved" class="@Active("Admin", "Approved")"><i class="bi bi-database-fill-gear" aria-hidden="true"></i>Approved Records</a></li>
+                <li><a asp-controller="Admin" asp-action="Requests" class="@Active("Admin", "Requests")"><i class="bi bi-clock-history" aria-hidden="true"></i>Requests History</a></li>
             </ul>
         </div>
     }
 
-    @if (isClubOwner)
+    @if (canManageMatchesAndVenues)
     {
-        <div class="sidebar-section">Club Management</div>
+        <div class="sidebar-section">Club &amp; Venue Management</div>
         <ul class="sidebar-list">
-            <li><a asp-controller="Clubs" asp-action="Manage" class="@Active("Club", "Manage")"><i class="bi bi-info-square"></i>Club</a></li>
-            <li><a asp-controller="Clubs" asp-action="ClubRequest" class="@Active("Club", "ClubRequest")"><i class="bi bi-arrow-up-circle"></i>Club Request</a></li>
-            <li><a asp-controller="Match" asp-action="MatchRequest" class="@Active("Match", "Request")"><i class="bi bi-controller"></i>Match Request</a></li>
+            <li><a asp-controller="Clubs" asp-action="Manage" class="@Active("Clubs", "Manage")"><i class="bi bi-building" aria-hidden="true"></i>Clubs</a></li>
+            <li><a asp-controller="Clubs" asp-action="ClubRequest" class="@Active("Clubs", "ClubRequest")"><i class="bi bi-arrow-up-circle" aria-hidden="true"></i>Club Request</a></li>
+            <li><a asp-controller="Match" asp-action="MatchRequest" class="@Active("Match", "MatchRequest")"><i class="bi bi-controller" aria-hidden="true"></i>New Match Request</a></li>
+            <li><a asp-controller="Match" asp-action="MatchEditList" class="@Active("Match", "MatchEditList")"><i class="bi bi-calendar2-week" aria-hidden="true"></i>Match Requests</a></li>
+            <li><a asp-controller="Stadium" asp-action="StadiumManage" class="@Active("Stadium", "StadiumManage")"><i class="bi bi-building-check" aria-hidden="true"></i>Stadiums</a></li>
+            <li><a asp-controller="Stadium" asp-action="StadiumRequest" class="@Active("Stadium", "StadiumRequest")"><i class="bi bi-plus-circle" aria-hidden="true"></i>Stadium Request</a></li>
+        </ul>
+    }
 
+    @if (isAdmin || isClubOwner)
+    {
+        <div class="sidebar-section">Ticket Management</div>
+        <ul class="sidebar-list">
+            <li><a asp-controller="Ticket" asp-action="Create_Ticket" class="@Active("Ticket", "Create_Ticket")"><i class="bi bi-ticket-perforated-fill" aria-hidden="true"></i>Create &amp; Manage Tickets</a></li>
+        </ul>
+    }
+
+    @if (isAdmin || isStaff)
+    {
+        <div class="sidebar-section">Gate Operations</div>
+        <ul class="sidebar-list">
+            <li><a asp-controller="Ticket" asp-action="Ticket_Scan" class="@Active("Ticket", "Ticket_Scan")"><i class="bi bi-qr-code-scan" aria-hidden="true"></i>Ticket Verification</a></li>
         </ul>
     }
 
     @if (isUser)
     {
-        <div class="sidebar-section">Tickets & Zones</div>
+        <div class="sidebar-section">My Account</div>
         <ul class="sidebar-list">
-            <li><a asp-controller="Ticket" asp-action="Zones" class="@Active("Ticket", "Zones")"><i class="bi bi-ticket-perforated"></i>My TIckets</a></li>
-            <li><a asp-controller="Transaction" asp-action="Index" class="@Active("Transaction")"><i class="bi bi-arrow-left-right"></i>Transactions</a></li>
-            <li><a asp-controller="Ticket" asp-action="Verification" class="@Active("Ticket", "Verification")"><i class="bi bi-shield-fill-check"></i>Ticket Verification</a></li>
+            <li><a asp-controller="Ticket" asp-action="My_Ticket" class="@Active("Ticket", "My_Ticket")"><i class="bi bi-ticket-perforated" aria-hidden="true"></i>My Tickets</a></li>
+            <li><a asp-controller="Ticket" asp-action="Transaction" class="@Active("Ticket", "Transaction")"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>My Transactions</a></li>
         </ul>
     }
 </nav>

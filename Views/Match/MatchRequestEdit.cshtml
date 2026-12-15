@@ -1,4 +1,4 @@
-﻿@model _bk12.Models.MatchEditViewModel
+@model _bk12.Models.MatchEditViewModel
 @{
     ViewData["Title"] = "Edit Match Request";
     var clubs = ViewBag.Clubs as IEnumerable<dynamic> ?? new List<dynamic>();
@@ -9,7 +9,7 @@
     bool isAdmin = User.IsInRole("Admin");
 }
 
-<link rel="stylesheet" href="~/css/match.css" />
+<link rel="stylesheet" href="~/css/match.css"  asp-append-version="true" />
 
 <div class="edit-container">
     <div class="edit-card">
@@ -37,7 +37,7 @@
             </div>
         }
 
-        <form asp-action="MatchRequestEdit" method="post">
+        <form asp-action="MatchRequestEdit" method="post" data-ajax-form>
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="Request_ID" />
 

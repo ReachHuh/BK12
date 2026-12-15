@@ -1,4 +1,4 @@
-﻿@model _bk12.ViewComponents.RoleSwitcherViewModel
+@model _bk12.ViewComponents.RoleSwitcherViewModel
 
 @if (Model.Roles.Count > 1)
 {
@@ -39,7 +39,7 @@
             <div class="bk-flyout-divider"></div>
             <div class="bk-role-label">Switch to</div>
 
-            <form asp-controller="Roles" asp-action="Switch" method="post" class="m-0">
+            <form asp-controller="Roles" asp-action="Switch" method="post" class="m-0" data-ajax-form>
                 @foreach (var role in others)
                 {
                     <button type="submit" name="role" value="@role" class="bk-role-item" role="menuitem">

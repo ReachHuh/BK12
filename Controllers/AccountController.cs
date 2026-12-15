@@ -1,10 +1,9 @@
-﻿using _bk12.Data;
+using _bk12.Data;
 using _bk12.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
 using System.Data;
 
 namespace _bk12.Controllers
@@ -42,35 +41,41 @@ namespace _bk12.Controllers
             bool rememberMe,
             string otp1, string otp2, string otp3, string otp4, string otp5, string otp6)
         {
+            IActionResult Failed(string message) => AjaxFormResponse.IsAjax(Request)
+                ? AjaxFormResponse.Failure(this, message)
+                : Content(message);
+
             var otp = otp1 + otp2 + otp3 + otp4 + otp5 + otp6;
 
-            var table = (DataTable)await _db.ExecuteDB("GET_LATEST_EMAIL_OTP", new SqlParameter[]
-            {
-                new SqlParameter("@User_ID", userId)
-            }, returnTable: true);
+            var verificationTable = (DataTable)await _db.ExecuteDB(
+                "VERIFY_AND_CONSUME_EMAIL_OTP",
+                _db.CreateParams(
+                    ("@User_ID", userId),
+                    ("@OTP_Code", otp),
+                    ("@Otp_purpose", purpose)),
+                returnTable: true);
 
-            if (table.Rows.Count == 0)
+            if (verificationTable.Rows.Count == 0)
             {
-                return Content("OTP not found");
+                return Failed("OTP verification failed.");
             }
 
-            var row = table.Rows[0];
-            bool isUsed = Convert.ToBoolean(row["Is_Used"]);
-            DateTime expiryDate = Convert.ToDateTime(row["Expiry_Date"]);
-            string storedOtp = row["OTP_Code"] as string ?? string.Empty;
-
-            if (isUsed) return Content("OTP already used!");
-            if (DateTime.Now > expiryDate) return Content("OTP expired");
-            if (storedOtp != otp) return Content("Invalid OTP");
-
-            await _db.ExecuteDB("UPDATE_OTP_USAGE", new SqlParameter[]
+            string verificationStatus = verificationTable.Rows[0]["VerificationStatus"]?.ToString() ?? "Error";
+            if (!string.Equals(verificationStatus, "Success", StringComparison.OrdinalIgnoreCase))
             {
-                new SqlParameter("@User_ID", userId),
-                new SqlParameter("@OTP_Code", otp)
-            });
+                return verificationStatus switch
+                {
+                    "NotFound" => Failed("OTP not found."),
+                    "Used" => Failed("OTP already used."),
+                    "Expired" => Failed("OTP expired."),
+                    "Invalid" => Failed("Invalid OTP."),
+                    "PurposeMismatch" => Failed("OTP purpose does not match."),
+                    _ => Failed("OTP verification failed.")
+                };
+            }
 
             var user = await _userManager.FindByIdAsync(userId.ToString());
-            if (user == null) return Content("User not found");
+            if (user == null) return Failed("User not found.");
 
             if (purpose == "Register")
             {
@@ -88,7 +93,7 @@ namespace _bk12.Controllers
                     var addLoginResult = await _userManager.AddLoginAsync(user, providerInfo);
                     if (!addLoginResult.Succeeded)
                     {
-                        return Content("Failed to link Google account.");
+                        return Failed("Failed to link Google account.");
                     }
                 }
             }
@@ -97,6 +102,8 @@ namespace _bk12.Controllers
             var initialRole = userRoles.FirstOrDefault() ?? "User";
             await _roleSessionService.SignInWithRoleAsync(HttpContext, user, initialRole, isPersistent: rememberMe);
 
+            if (AjaxFormResponse.IsAjax(Request))
+                return AjaxFormResponse.Success(this, "Your account has been verified.", Url.Action("Index", "Home"));
             return RedirectToAction("Index", "Home");
         }
 

@@ -1,13 +1,13 @@
 :root {
-    --bk-navy: #070b24;
-    --bk-navy-2: #0d1233;
-    --bk-navy-3: #141a42;
+    --bk-navy: #0b1026;
+    --bk-navy-2: #111a35;
+    --bk-navy-3: #192447;
     --bk-gold: #e8b93c;
     --bk-gold-2: #f5cf6a;
     --bk-gold-rgb: 232, 185, 60;
     --bk-text: #e8eaf2;
-    --bk-muted: #8a90ad;
-    --bk-line: #1c2450;
+    --bk-muted: #a4acc4;
+    --bk-line: #263252;
     --bs-body-bg: var(--bk-navy);
     --bs-body-color: var(--bk-text);
     --bs-border-color: var(--bk-line);
@@ -33,7 +33,7 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background: var(--bk-navy);
+    background: linear-gradient(180deg, #0f1731 0%, var(--bk-navy) 42%);
     color: var(--bk-text);
 }
 
@@ -47,10 +47,10 @@ section {
 }
 
 .bk-navbar {
-    background: var(--bk-navy-2);
+    background: linear-gradient(120deg, var(--bk-navy-2), #0d1530);
     border-top: 3px solid var(--bk-gold);
     border-bottom: 1px solid var(--bk-line);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, .4);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .28);
     padding-block: .9rem;
 }
 
@@ -529,3 +529,122 @@ button.bk-role-item:hover {
     .bk-security-pill:hover {
         border-color: var(--bk-gold);
     }
+
+/* Shared small-screen layout rules */
+img,
+video,
+iframe,
+canvas {
+    max-width: 100%;
+}
+
+.table-responsive {
+    max-width: 100%;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 767.98px) {
+    .bk-content {
+        min-width: 0;
+        padding-bottom: 1.25rem;
+    }
+
+    .bk-content > .container {
+        width: 100%;
+        max-width: 100%;
+        padding-right: .75rem;
+        padding-left: .75rem;
+    }
+
+    .bk-content .modal-dialog {
+        max-width: calc(100% - 1rem);
+        margin: .5rem auto;
+    }
+
+    .bk-content .modal-body {
+        overflow-wrap: anywhere;
+    }
+
+    .bk-map-frame {
+        height: clamp(240px, 58vw, 380px);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .bk-navbar {
+        padding: .65rem .5rem;
+    }
+
+    .bk-navbar > .container-fluid {
+        gap: .5rem;
+        padding-right: .25rem;
+        padding-left: .25rem;
+    }
+
+    .bk-navbar .navbar-brand img {
+        max-width: 112px;
+        height: 36px;
+    }
+
+    .bk-account {
+        gap: .35rem;
+    }
+
+    .bk-account > .navbar-nav {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: .25rem;
+    }
+
+    .bk-account > .navbar-nav .nav-link {
+        padding: .2rem .25rem;
+        font-size: .78rem;
+        white-space: nowrap;
+    }
+
+    .bk-menu {
+        min-width: 0;
+        width: min(260px, calc(100vw - 1rem));
+    }
+
+    .bk-split-flyout {
+        width: 100%;
+    }
+
+    .bk-content > .container {
+        padding-right: .5rem;
+        padding-left: .5rem;
+    }
+
+    .bk-content .btn {
+        max-width: 100%;
+        white-space: normal;
+    }
+
+    .bk-content .modal-body {
+        padding: 1rem;
+    }
+
+    .edit-card,
+    .card-custom,
+    .form-card,
+    .admin-card {
+        padding: 1.15rem !important;
+    }
+
+    .tooltip-text {
+        width: min(280px, calc(100vw - 2rem));
+    }
+}
+
+
+.social-icon-btn:hover {
+                border-color: #ffb703 !important;
+                color: #ffb703 !important;
+                transition: all 0.2s ease-in-out;
+            }
+
+            .hover-text-white:hover {
+                color: #ffffff !important;
+            }

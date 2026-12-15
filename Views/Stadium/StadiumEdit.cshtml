@@ -1,4 +1,4 @@
-﻿@model _bk12.Models.StadiumRequestViewModel
+@model _bk12.Models.StadiumRequestViewModel
 
 @{
     ViewData["Title"] = "Edit Stadium";
@@ -6,7 +6,7 @@
     bool isAdmin = User.IsInRole("Admin");
 }
 
-<link rel="stylesheet" href="~/css/stadium.css" />
+<link rel="stylesheet" href="~/css/stadium.css"  asp-append-version="true" />
 
 <div class="container my-5" style="max-width: 1000px;">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -22,7 +22,7 @@
     </div>
 
     <div class="form-card">
-        <form asp-controller="Stadium" asp-action="StadiumEdit" asp-route-id="@stadiumId" method="post" enctype="multipart/form-data" id="stadiumForm">
+        <form asp-controller="Stadium" asp-action="StadiumEdit" asp-route-id="@stadiumId" method="post" enctype="multipart/form-data" id="stadiumForm" data-ajax-form>
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="Stadium_IMG" />
 
@@ -192,98 +192,13 @@
 </div>
 
 @section Scripts {
+    @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+    {
+        var firstError = ViewData.ModelState[string.Empty]?.Errors[0].ErrorMessage;
+        <span id="stadiumServerError" data-message="@firstError" hidden></span>
+    }
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
-    <script>
-        $(document).ready(function() {
-            // Check if there are model-level errors and display them as a clean toast/popup alert instead of a red banner bar
-            @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
-                {
-                    var firstError = ViewData.ModelState[string.Empty]?.Errors[0].ErrorMessage;
-                    <text>
-                            showToastError("@Html.Raw(firstError ?? "Please correct the errors in the form.")");
-                    </text>
-            }
-
-                function showToastError(msg) {
-                    // Create a floating popup notification toast
-                    const toast = $(`
-                            <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
-                                <div class="toast show align-items-center text-white bg-danger border-0 shadow-lg" role="alert">
-                                    <div class="d-flex">
-                                        <div class="toast-body fw-bold">
-                                            <i class="bi bi-exclamation-triangle-fill me-2"></i> ${msg}
-                                        </div>
-                                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-                                    </div>
-                                </div>
-                            </div>
-                        `);
-                    $('body').append(toast);
-                    setTimeout(() => toast.fadeOut(500, () => toast.remove()), 5000);
-                }
-
-            // Auto-extract src URL if user pastes a full Google Maps iframe element
-            $('#mapUrlInput').on('input paste', function() {
-                const inputVal = $(this).val();
-                if (inputVal.includes('<iframe') && inputVal.includes('src="')) {
-                    const tempDiv = document.createElement('div');
-                    tempDiv.innerHTML = inputVal;
-                    const iframeTag = tempDiv.querySelector('iframe');
-                    if (iframeTag && iframeTag.src) {
-                        $(this).val(iframeTag.src);
-                    }
-                }
-            });
-            // Image file upload preview
-            $('#stadiumFileInput').on('change', function() {
-                const file = this.files[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        $('#stadiumImgPreview').attr('src', e.target.result);
-                        $('#uploadPlaceholder').addClass('d-none');
-                        $('#imagePreviewContainer').removeClass('d-none');
-                    };
-                    reader.readAsDataURL(file);
-                }
-            });
-            // Prevent negative signs in number inputs
-            $('input[type="number"]').on('keydown', function(e) {
-                if (e.key === '-' || e.key === 'e' || e.key === '+') {
-                    e.preventDefault();
-                }
-            });
-            // Zone capacity calculation and validation
-            function updateCalculations() {
-                let zoneA = parseInt($('#zoneAInput').val()) || 0;
-                let zoneB = parseInt($('#zoneBInput').val()) || 0;
-                let totalCapacity = parseInt($('#totalCapacityInput').val()) || 0;
-
-                if (zoneA < 0) { zoneA = 0; $('#zoneAInput').val(0); }
-                if (zoneB < 0) { zoneB = 0; $('#zoneBInput').val(0); }
-                if (totalCapacity < 0) { totalCapacity = 0; $('#totalCapacityInput').val(0); }
-
-                const zoneSum = zoneA + zoneB;
-
-                $('#zoneAPreview').text(zoneA.toLocaleString() + ' Seats');
-                $('#zoneBPreview').text(zoneB.toLocaleString() + ' Seats');
-                $('#totalSumDisplay').text(zoneSum.toLocaleString() + ' / ' + totalCapacity.toLocaleString());
-
-                if (zoneSum > totalCapacity && totalCapacity > 0) {
-                    $('#capacityWarning').show();
-                    $('#totalSumDisplay').removeClass('text-warning').addClass('text-danger');
-                    $('#submitBtn').prop('disabled', true);
-                } else {
-                    $('#capacityWarning').hide();
-                    $('#totalSumDisplay').removeClass('text-danger').addClass('text-warning');
-                    $('#submitBtn').prop('disabled', false);
-                }
-            }
-
-            $('#zoneAInput, #zoneBInput, #totalCapacityInput').on('input', updateCalculations);
-            updateCalculations();
-        });
-    </script>
+    <script src="~/js/stadium-form.js" asp-append-version="true"></script>
 }

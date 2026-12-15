@@ -1,113 +1,32 @@
-﻿@{
+@{
     ViewData["Title"] = "Contact Us";
 }
-<link rel="stylesheet" href="~/css/sidebar.css" />
-<style>
-    :root {
-        --navy-deepest: #04071C;
-        --navy-deep: #050A2E;
-        --navy-panel: #0A1135;
-        --gold: #E3A649;
-        --gold-bright: #F5C76B;
-        --gold-soft: #F2C879;
-        --gold-dim: #B8860B;
-        --slate-text: #94A3B8;
-        --card-border: #1E2A55;
-        --white: #F8FAFC;
-    }
-
-    /* Contact Card & Layout Styling */
-    .bk-contact-card {
-        position: relative;
-        background: linear-gradient(165deg, var(--navy-panel) 0%, var(--navy-deep) 100%);
-        border: 1px solid var(--card-border);
-        border-radius: 20px;
-        overflow: hidden;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-    }
-
-    .bk-social-icon {
-        width: 40px;
-        height: 40px;
-        background-color: var(--navy-deepest);
-        border: 1px solid var(--card-border);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--gold);
-        transition: all 0.2s ease;
-        text-decoration: none;
-    }
-
-        .bk-social-icon:hover {
-            background-color: var(--gold);
-            color: var(--navy-deepest);
-            border-color: var(--gold);
-            transform: translateY(-2px);
-        }
-
-    /* Map Frame Styling */
-    .map-container-box {
-        position: relative;
-        padding: 6px;
-        background: linear-gradient(135deg, var(--gold), var(--gold-dim), var(--gold));
-        border-radius: 16px;
-        box-shadow: 0 12px 35px rgba(0,0,0,0.4);
-    }
-
-    .bk-map-frame {
-        width: 100%;
-        height: 380px;
-        overflow: hidden;
-        border-radius: 12px;
-        background: var(--navy-deepest);
-    }
-
-        .bk-map-frame iframe {
-            width: 100% !important;
-            height: 100% !important;
-            display: block;
-            border: 0 !important;
-        }
-
-    .bk-watermark-container {
-        position: absolute;
-        bottom: -20px;
-        right: -20px;
-        opacity: 0.03;
-        pointer-events: none;
-        max-width: 300px;
-        z-index: 1;
-    }
-</style>
+<link rel="stylesheet" href="~/css/sidebar.css"  asp-append-version="true" />
+<link rel="stylesheet" href="~/css/home-contact.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
 <div class="bk-content p-0">
-    <!-- Top Hero Section with background image -->
     <div class="bk-contact-hero py-5">
         <div class="container py-3" style="max-width: 1100px;">
             <span class="text-uppercase text-warning fw-bold small tracking-wide" style="letter-spacing: 1.5px;">Contact Us</span>
             <h1 class="display-5 fw-bold text-white mt-1 mb-3">We're Here to Help</h1>
-            <p class="text-secondary mb-0" style="max-width: 480px; font-size: 0.95rem; line-height: 1.6;">
-                Every fan deserves a front-row seat to the moments that matter. We've made it faster and easier than ever to get there — so all you have to do is show up and roar.
+            <p class="text-secondary mb-0" style="max-width: 620px; font-size: 0.95rem; line-height: 1.6;">
+                For purchase support, please include your receipt or a valid transaction reference so our team can locate and verify the payment.
             </p>
         </div>
     </div>
 
-    <!-- Main Content Body Container -->
     <div class="container my-5" style="max-width: 1100px;">
         <div class="bk-contact-card p-4 p-md-5">
 
             <div class="row align-items-center position-relative g-5" style="z-index: 2;">
 
-                <!-- Left Column: Contact Details -->
                 <div class="col-lg-5">
                     <div class="mb-4">
                         <h3 class="fw-bold text-white mb-1">Get in Touch</h3>
-                        <p class="text-secondary small">Reach out to our team through any of the channels below.</p>
+                    <p class="text-secondary small">When asking about a ticket purchase, include your receipt or valid transaction reference. We cannot verify or support a purchase without it.</p>
                     </div>
 
-                    <!-- Email Item -->
                     <div class="d-flex align-items-start mb-4">
                         <div class="text-warning fs-5 me-3 mt-1">
                             <i class="bi bi-envelope-fill"></i>
@@ -120,7 +39,6 @@
                         </div>
                     </div>
 
-                    <!-- Phone Item -->
                     <div class="d-flex align-items-start mb-4">
                         <div class="text-warning fs-5 me-3 mt-1">
                             <i class="bi bi-telephone-fill"></i>
@@ -133,7 +51,6 @@
                         </div>
                     </div>
 
-                    <!-- Website Address Item -->
                     <div class="d-flex align-items-start mb-4">
                         <div class="text-warning fs-5 me-3 mt-1">
                             <i class="bi bi-globe"></i>
@@ -146,7 +63,6 @@
                         </div>
                     </div>
 
-                    <!-- Follow Us / Social Icons -->
                     <div class="mt-4 pt-2">
                         <span class="d-block text-warning small fw-bold mb-3">Follow Us</span>
                         <div class="d-flex gap-2">
@@ -158,7 +74,6 @@
                     </div>
                 </div>
 
-                <!-- Right Column: Interactive Location Map -->
                 <div class="col-lg-7">
                     <div class="mb-3 d-flex align-items-center justify-content-between">
                         <span class="fw-bold text-white small text-uppercase" style="letter-spacing: 1px;">
@@ -187,7 +102,3 @@
         </div>
     </div>
 </div>
-
-@section Scripts {
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-}

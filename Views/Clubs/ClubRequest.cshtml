@@ -1,4 +1,4 @@
-﻿@model _bk12.Models.ClubRequestViewModel
+@model _bk12.Models.ClubRequestViewModel
 
 @{
     ViewData["Title"] = "Submit Club Request";
@@ -14,7 +14,7 @@
                     <p class="text-light">Provide your club details and upload or link a logo.</p>
                 </div>
 
-                <form asp-action="ClubRequest" method="post" enctype="multipart/form-data">
+                <form asp-action="ClubRequest" method="post" enctype="multipart/form-data" data-ajax-form>
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
                     <div class="row g-4 align-items-center">
@@ -67,32 +67,6 @@
 </div>
 
 @section Scripts {
-    <script>
-        const logoFileInput = document.getElementById('logoFileInput');
-        const logoUrlInput = document.getElementById('logoUrlInput');
-        const logoPreview = document.getElementById('logoPreview');
-
-        logoFileInput.addEventListener('change', function(event) {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    logoPreview.src = e.target.result;
-                }
-                reader.readAsDataURL(file);
-                logoUrlInput.value = '';
-            }
-        });
-
-        logoUrlInput.addEventListener('input', function(event) {
-            const url = event.target.value.trim();
-            if (url) {
-                logoPreview.src = url;
-                logoFileInput.value = '';
-            } else {
-                logoPreview.src = '/images/default-club.png';
-            }
-        });
-    </script>
+    <script src="~/js/club-image-preview.js" asp-append-version="true"></script>
     <partial name="_ValidationScriptsPartial" />
 }

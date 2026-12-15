@@ -1,8 +1,8 @@
-﻿@{
+@{
     ViewData["Title"] = "Ticket Scanner";
 }
 
-<link rel="stylesheet" href="~/css/ticket.css" />
+<link rel="stylesheet" href="~/css/ticket.css"  asp-append-version="true" />
 
 <div class="scan-page-shell">
     <div class="container my-5" style="max-width: 680px;">
@@ -101,5 +101,5 @@
 
 @section Scripts {
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-    <script src="~/js/ticket.js"></script>
+    <script src="~/js/ticket.js" asp-append-version="true"></script>
 }

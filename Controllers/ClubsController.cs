@@ -1,13 +1,10 @@
 ﻿using _bk12.Data;
 using _bk12.Models;
-using _bk12.Services;
-using Humanizer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using System.Data;
 using ApplicationUser = _bk12.Data.ApplicationUser;
 
@@ -87,6 +84,7 @@ namespace _bk12.Controllers
                     int pendingCount = Convert.ToInt32(pendingTable.Rows[0]["PendingCount"]);
                     if (pendingCount > 0)
                     {
+                        if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.Failure(this, "You already have a pending club request. Please wait for the admin to review it before submitting another.");
                         TempData["Error"] = "You already have a pending club request. Please wait for the admin to review it before submitting another.";
                         return RedirectToAction(nameof(Manage));
                     }
@@ -108,6 +106,7 @@ namespace _bk12.Controllers
                 await _db.ExecuteDB("CLUB_REQUEST", requestParameters);
 
                 TempData["Success"] = "Your club edit request has been submitted to the admin for approval.";
+                if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.Success(this, TempData["Success"]!.ToString()!, Url.Action(nameof(Manage)));
                 return RedirectToAction(nameof(Manage));
             }
 
@@ -151,6 +150,7 @@ namespace _bk12.Controllers
             }
 
             TempData["SuccessMessage"] = "Club updated successfully!";
+            if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.Success(this, TempData["SuccessMessage"]!.ToString()!, Url.Action(nameof(Manage)));
             return RedirectToAction("Manage");
         }
 
@@ -257,6 +257,7 @@ namespace _bk12.Controllers
 
             if (clubTable.Rows.Count == 0)
             {
+                if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.Failure(this, "The selected club does not exist.");
                 return NotFound("The selected club does not exist.");
             }
 
@@ -264,6 +265,7 @@ namespace _bk12.Controllers
 
             if (club.User_ID.HasValue && club.User_ID.Value != Guid.Empty)
             {
+                if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.Failure(this, "The selected club is already claimed by another ClubOwner.");
                 return BadRequest("The selected club is already claimed by another ClubOwner.");
             }
 
@@ -274,6 +276,7 @@ namespace _bk12.Controllers
             int pendingCount = Convert.ToInt32(pendingTable.Rows[0]["PendingCount"]);
             if (pendingCount > 0)
             {
+                if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.Failure(this, "You already have a pending club request. Please wait for it to be processed.");
                 return BadRequest("You already have a pending club request. Please wait for it to be processed.");
             }
 
@@ -294,6 +297,8 @@ namespace _bk12.Controllers
             await _db.ExecuteDB("CLUB_REQUEST", parameters);
 
             TempData["Success"] = "Your request to claim this club has been submitted to the admin.";
+            if (AjaxFormResponse.IsAjax(Request))
+                return AjaxFormResponse.Success(this, TempData["Success"]!.ToString()!, Url.Action(nameof(Manage)));
             return RedirectToAction(nameof(Manage));
         }
         [HttpGet]
@@ -336,6 +341,7 @@ namespace _bk12.Controllers
 
             if (!ModelState.IsValid)
             {
+                if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.ValidationFailure(this, "The club request could not be submitted.");
                 return View(model);
             }
 
@@ -350,6 +356,7 @@ namespace _bk12.Controllers
                 int pendingCount = Convert.ToInt32(pendingTable.Rows[0]["PendingCount"]);
                 if (pendingCount > 0)
                 {
+                    if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.Failure(this, "You already have a pending club request. Please wait for the admin to review it before submitting another.");
                     ModelState.AddModelError(string.Empty, "You already have a pending club request. Please wait for the admin to review it before submitting another.");
                     return View(model);
                 }
@@ -380,6 +387,7 @@ namespace _bk12.Controllers
                 catch (Exception ex)
                 {
                     ModelState.AddModelError("LogoFile", $"Error saving file: {ex.Message}");
+                    if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.ValidationFailure(this, "The club image could not be saved.");
                     return View(model);
                 }
             }
@@ -393,7 +401,6 @@ namespace _bk12.Controllers
                 ("@Status", "Pending"),
                 ("@Submitted_Date", DateTime.UtcNow),
                 ("@Reviewed_by", DBNull.Value),
-                ("@Reviewed_Date", DBNull.Value),
                 ("@Logo_URL", finalLogoPath),
                 ("@Rejected_Reason", DBNull.Value),
                 ("@Updated_Date", DateTime.UtcNow));
@@ -401,6 +408,7 @@ namespace _bk12.Controllers
             await _db.ExecuteDB("CLUB_REQUEST", parameters);
 
             TempData["Success"] = "Your club request was submitted.";
+            if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.Success(this, TempData["Success"]!.ToString()!, Url.Action(nameof(Manage)));
             return RedirectToAction("Manage");
         }
 
@@ -517,6 +525,8 @@ namespace _bk12.Controllers
                 new SqlParameter("@Updated_UID", currentUserID)
             });
             TempData["SuccessMessage"] = "Club status updated successfully!";
+            if (AjaxFormResponse.IsAjax(Request))
+                return AjaxFormResponse.Success(this, TempData["SuccessMessage"]!.ToString()!, reload: true);
             return RedirectToAction("Manage");
 
         }

@@ -1,0 +1,77 @@
+:root {
+        --navy-deepest: #04071C;
+        --navy-deep: #050A2E;
+        --navy-panel: #0A1135;
+        --gold: #E3A649;
+        --gold-bright: #F5C76B;
+        --gold-soft: #F2C879;
+        --gold-dim: #B8860B;
+        --slate-text: #94A3B8;
+        --card-border: #1E2A55;
+        --white: #F8FAFC;
+    }
+
+    /* Contact Card & Layout Styling */
+    .bk-contact-card {
+        position: relative;
+        background: linear-gradient(165deg, var(--navy-panel) 0%, var(--navy-deep) 100%);
+        border: 1px solid var(--card-border);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .bk-social-icon {
+        width: 40px;
+        height: 40px;
+        background-color: var(--navy-deepest);
+        border: 1px solid var(--card-border);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--gold);
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+        .bk-social-icon:hover {
+            background-color: var(--gold);
+            color: var(--navy-deepest);
+            border-color: var(--gold);
+            transform: translateY(-2px);
+        }
+
+    /* Map Frame Styling */
+    .map-container-box {
+        position: relative;
+        padding: 6px;
+        background: linear-gradient(135deg, var(--gold), var(--gold-dim), var(--gold));
+        border-radius: 16px;
+        box-shadow: 0 12px 35px rgba(0,0,0,0.4);
+    }
+
+    .bk-map-frame {
+        width: 100%;
+        height: 380px;
+        overflow: hidden;
+        border-radius: 12px;
+        background: var(--navy-deepest);
+    }
+
+        .bk-map-frame iframe {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+            border: 0 !important;
+        }
+
+    .bk-watermark-container {
+        position: absolute;
+        bottom: -20px;
+        right: -20px;
+        opacity: 0.03;
+        pointer-events: none;
+        max-width: 300px;
+        z-index: 1;
+    }

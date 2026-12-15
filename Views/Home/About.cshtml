@@ -1,7 +1,8 @@
-﻿@{
+@{
     ViewData["Title"] = "About Us";
 }
-<link rel="stylesheet" href="~/css/sidebar.css" />
+<link rel="stylesheet" href="~/css/sidebar.css"  asp-append-version="true" />
+<link rel="stylesheet" href="~/css/home-about.css" asp-append-version="true" />
 <section class="about-page">
     <header class="about-hero">
         <div class="about-hero__content">
@@ -97,6 +98,15 @@
                 </div>
                 <h3>Phou Reach</h3>
                 <p>Frontend and Backend Development</p>
+                <a class="team-social"
+                   href="https://www.facebook.com/reach.phou.7/"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   aria-label="Meas Mithona on Facebook">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 9h2.5V6H14c-2 0-3.5 1.6-3.5 3.6V11H8v3h2.5v6h3v-6h2.3l.4-3h-2.7V9.8c0-.5.4-.8 1-.8Z" />
+                    </svg>
+                </a>
             </article>
 
             <article class="team-card team-card--mentor">
@@ -108,6 +118,15 @@
                 </div>
                 <h3>Hen Sovatra</h3>
                 <p>Project Guidance and Technical Support</p>
+                <a class="team-social"
+                   href="https://www.facebook.com/mrr.tra.108"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   aria-label="Meas Mithona on Facebook">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 9h2.5V6H14c-2 0-3.5 1.6-3.5 3.6V11H8v3h2.5v6h3v-6h2.3l.4-3h-2.7V9.8c0-.5.4-.8 1-.8Z" />
+                    </svg>
+                </a>
             </article>
 
             <article class="team-card">
@@ -141,364 +160,3 @@
         <span class="version-mark" aria-hidden="true">BK12</span>
     </footer>
 </section>
-
-<style>
-    .about-page {
-        --about-bg: #080f2a;
-        --about-surface: #101b3d;
-        --about-surface-light: #17264d;
-        --about-primary: #1e3a8a;
-        --about-cyan: #06b6d4;
-        --about-amber: #e3a649;
-        --about-text: #f8fafc;
-        --about-muted: #aab6cc;
-        --about-border: rgba(148, 163, 184, 0.16);
-        color: var(--about-text);
-        background: var(--about-bg);
-        font-family: "Inter", "Segoe UI", sans-serif;
-        overflow: hidden;
-    }
-
-        .about-page *,
-        .about-page *::before,
-        .about-page *::after {
-            box-sizing: border-box;
-        }
-
-        .about-page .section-label {
-            margin: 0 0 0.65rem;
-            color: var(--about-amber);
-            font-size: 0.78rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
-
-    .about-hero {
-        position: relative;
-        display: flex;
-        align-items: center;
-        min-height: 390px;
-        padding: 4.5rem clamp(1.5rem, 7vw, 7rem);
-        isolation: isolate;
-        background: url("/images/about/hero-stadium.jpg") center 45% / cover no-repeat;
-    }
-
-        .about-hero::before {
-            position: absolute;
-            z-index: -1;
-            inset: 0;
-            content: "";
-            background: linear-gradient(90deg, rgba(8, 15, 42, 0.97) 0%, rgba(8, 15, 42, 0.78) 52%, rgba(8, 15, 42, 0.18) 100%);
-        }
-
-    .about-hero__content {
-        max-width: 590px;
-    }
-
-    .about-hero h1 {
-        margin: 0 0 1.1rem;
-        font-size: clamp(2.25rem, 5vw, 3.65rem);
-        font-weight: 800;
-        line-height: 1.08;
-        letter-spacing: -0.04em;
-    }
-
-    .about-hero__content > p:last-child {
-        max-width: 480px;
-        margin: 0;
-        color: var(--about-muted);
-        font-size: 1rem;
-        line-height: 1.8;
-    }
-
-    .about-services {
-        position: relative;
-        z-index: 1;
-        margin: -2rem clamp(1rem, 4vw, 3.5rem) 0;
-        padding: clamp(1.5rem, 3vw, 2.5rem);
-        border: 1px solid var(--about-border);
-        border-radius: 18px;
-        background: var(--about-surface);
-        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
-    }
-
-    .section-heading {
-        margin-bottom: 1.75rem;
-        text-align: center;
-    }
-
-        .section-heading h2,
-        .team-heading h2 {
-            margin: 0;
-            font-size: clamp(1.45rem, 2.5vw, 2rem);
-            font-weight: 750;
-            letter-spacing: -0.025em;
-        }
-
-    .services-grid {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-    }
-
-    .service-card {
-        padding: 0.75rem 1rem;
-        text-align: center;
-    }
-
-        .service-card + .service-card {
-            border-left: 1px solid var(--about-border);
-        }
-
-    .service-icon {
-        display: inline-grid;
-        width: 46px;
-        height: 46px;
-        margin-bottom: 0.9rem;
-        place-items: center;
-        color: var(--about-cyan);
-        border: 1px solid rgba(6, 182, 212, 0.2);
-        border-radius: 13px;
-        background: rgba(6, 182, 212, 0.08);
-    }
-
-        .service-icon svg {
-            width: 23px;
-            height: 23px;
-            stroke: currentColor;
-            stroke-width: 1.6;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-    .service-card h3 {
-        margin: 0 0 0.5rem;
-        font-size: 0.92rem;
-        font-weight: 700;
-    }
-
-    .service-card p {
-        margin: 0;
-        color: var(--about-muted);
-        font-size: 0.8rem;
-        line-height: 1.6;
-    }
-
-    .about-team {
-        padding: 5rem 1.5rem 4rem;
-        background: linear-gradient(rgba(8, 15, 42, 0.88), rgba(8, 15, 42, 0.96)), url("/images/about/field-bg.jpg") center / cover no-repeat;
-    }
-
-    .team-heading {
-        margin: 0 auto 2.25rem;
-        text-align: center;
-    }
-
-        .team-heading > p:last-child {
-            margin: 0.75rem 0 0;
-            color: var(--about-muted);
-            font-size: 0.9rem;
-            line-height: 1.6;
-        }
-
-    .team-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 240px));
-        align-items: center;
-        justify-content: center;
-        gap: 1.5rem;
-        max-width: 850px;
-        margin: 0 auto;
-    }
-
-    .team-card {
-        padding: 1rem;
-        border: 1px solid var(--about-border);
-        border-radius: 16px;
-        background: var(--about-surface);
-        text-align: center;
-        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
-        transition: transform 180ms ease, border-color 180ms ease;
-    }
-
-        .team-card:hover {
-            transform: translateY(-5px);
-            border-color: rgba(6, 182, 212, 0.4);
-        }
-
-    .team-card--mentor {
-        border-color: rgba(227, 166, 73, 0.38);
-    }
-
-    .team-card__photo {
-        position: relative;
-        overflow: hidden;
-        aspect-ratio: 4 / 4.2;
-        margin-bottom: 1rem;
-        border-radius: 11px;
-        background: var(--about-surface-light);
-    }
-
-        .team-card__photo img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-    .team-badge {
-        position: absolute;
-        top: 0.65rem;
-        left: 0.65rem;
-        padding: 0.35rem 0.6rem;
-        border-radius: 6px;
-        background: var(--about-primary);
-        color: white;
-        font-size: 0.66rem;
-        font-weight: 750;
-    }
-
-    .team-badge--mentor {
-        background: var(--about-amber);
-        color: #111827;
-    }
-
-    .team-card h3 {
-        margin: 0 0 0.4rem;
-        font-size: 1rem;
-        font-weight: 750;
-    }
-
-    .team-card > p {
-        min-height: 2.5em;
-        margin: 0;
-        color: var(--about-muted);
-        font-size: 0.78rem;
-        line-height: 1.55;
-    }
-
-    .team-social {
-        display: inline-grid;
-        width: 32px;
-        height: 32px;
-        margin-top: 0.8rem;
-        place-items: center;
-        border-radius: 50%;
-        background: rgba(6, 182, 212, 0.1);
-        color: var(--about-cyan);
-        transition: background 180ms ease, color 180ms ease;
-    }
-
-        .team-social:hover {
-            background: var(--about-cyan);
-            color: var(--about-bg);
-        }
-
-        .team-social svg {
-            width: 16px;
-            height: 16px;
-            fill: currentColor;
-        }
-
-    .about-version {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1.5rem;
-        margin: 0 clamp(1rem, 4vw, 3.5rem) 2rem;
-        padding: 1.5rem 1.75rem;
-        border: 1px solid var(--about-border);
-        border-radius: 16px;
-        background: var(--about-surface);
-    }
-
-        .about-version h2 {
-            margin: 0 0 0.35rem;
-            font-size: 1rem;
-            font-weight: 750;
-        }
-
-        .about-version > div > p:last-child {
-            margin: 0;
-            color: var(--about-muted);
-            font-size: 0.82rem;
-        }
-
-    .version-mark {
-        color: rgba(6, 182, 212, 0.22);
-        font-size: 1.6rem;
-        font-weight: 900;
-        letter-spacing: 0.08em;
-    }
-
-    @@media (max-width: 1000px) {
-        .services-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            row-gap: 1.75rem;
-        }
-
-        .service-card:nth-child(4) {
-            border-left: none;
-        }
-
-        .team-grid {
-            gap: 1rem;
-        }
-    }
-
-    @@media (max-width: 650px) {
-        .about-hero {
-            min-height: 340px;
-            padding: 3.5rem 1.5rem;
-            background-position: 60% center;
-        }
-
-            .about-hero::before {
-                background: linear-gradient(90deg, rgba(8, 15, 42, 0.96), rgba(8, 15, 42, 0.65));
-            }
-
-        .about-services {
-            margin-right: 1rem;
-            margin-left: 1rem;
-            padding: 1.5rem 1rem;
-        }
-
-        .services-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 1.5rem 0;
-        }
-
-        .service-card {
-            padding: 0.5rem 0.75rem;
-        }
-
-            .service-card + .service-card {
-                border-left: none;
-            }
-
-            .service-card:nth-child(even) {
-                border-left: 1px solid var(--about-border);
-            }
-
-        .team-grid {
-            grid-template-columns: minmax(0, 280px);
-        }
-
-        .team-card__photo {
-            aspect-ratio: 4 / 3.5;
-        }
-
-        .about-version {
-            margin-right: 1rem;
-            margin-left: 1rem;
-            padding: 1.25rem;
-        }
-    }
-
-    @@media (prefers-reduced-motion: reduce) {
-        .team-card,
-        .team-social {
-            transition: none;
-        }
-    }
-</style>

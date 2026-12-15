@@ -7,10 +7,8 @@ using _bk12.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -24,27 +22,18 @@ public class LoginModel : PageModel
 {
     private readonly SignInManager<_bk12.Data.ApplicationUser> _signInManager;
     private readonly UserManager<_bk12.Data.ApplicationUser> _userManager;
-    private readonly EmailService _emailService;
-    private readonly ApplicationDbContext _context;
     private readonly ILogger<LoginModel> _logger;
-    private readonly IWebHostEnvironment _webHostEnvironment;
     private readonly OtpHelperService _otpHelperService;
 
     public LoginModel(
     SignInManager<_bk12.Data.ApplicationUser> signInManager,
     UserManager<_bk12.Data.ApplicationUser> userManager,
     ILogger<LoginModel> logger,
-    EmailService emailService,
-    ApplicationDbContext context,
-    IWebHostEnvironment webHostEnvironment,
     OtpHelperService otpHelperService)
     {
         _signInManager = signInManager;
         _userManager = userManager;
         _logger = logger;
-        _emailService = emailService;
-        _context = context;
-        _webHostEnvironment = webHostEnvironment;
         _otpHelperService = otpHelperService; 
     }
 

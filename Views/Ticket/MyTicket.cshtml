@@ -1,0 +1,16 @@
+@model IEnumerable<_bk12.Models.MyTicketViewModel>
+
+<h2>My Tickets</h2>
+
+@foreach (var ticket in Model)
+{
+    <div>
+        <h4>@ticket.HomeClubName vs @ticket.AwayClubName</h4>
+        <p>Paid: @ticket.Paid_At</p>
+
+        <button class="btn btn-warning btnShowTicket"
+                data-ticket-uid="@ticket.Ticket_UID">
+            View QR Ticket
+        </button>
+    </div>
+}

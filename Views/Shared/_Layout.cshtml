@@ -1,9 +1,9 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @inject UserManager<_bk12.Data.ApplicationUser> UserManager
 @inject SignInManager<_bk12.Data.ApplicationUser> SignInManager
 
 @{
-    var showSidebar = true && ViewData["HideSidebar"] as bool? != true;
+    var showSidebar = SignInManager.IsSignedIn(User) && ViewData["HideSidebar"] as bool? != true;
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
     var fullBleed = ViewData["FullBleed"] as bool? == true;
@@ -28,9 +28,9 @@
     <title>@ViewData["Title"] - BK12</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />   
-    <link rel="stylesheet" href="~/css/sidebar.css" />
-    @* <link rel="stylesheet" href="~/_bk12.styles.css" asp-append-version="true" /> *@
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/sidebar.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <header>
@@ -138,10 +138,18 @@
     <div class="bk-shell">
         @if (showSidebar)
         {
+            <button type="button"
+                    class="mobile-sidebar-toggle"
+                    id="mobileSidebarToggle"
+                    aria-controls="mainSidebar"
+                    aria-expanded="false"
+                    aria-label="Open navigation">
+                <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+            <div class="mobile-sidebar-backdrop" id="mobileSidebarBackdrop" aria-hidden="true" hidden></div>
             <partial name="_Sidebar" model="new _bk12.Views.Shared._sidebarModel()" />
         }
 
-   
         <div class="bk-content @(fullBleed ? "full-bleed" : "")">
             <div class="container">
                 <main role="main" class="bk-card">
@@ -149,10 +157,10 @@
                 </main>
             </div>
         </div>
-    </div>\
+    </div>
 
     <!-- Custom Footer Section -->
-    <footer class="text-white py-4 mt-auto" style="background-color: #04071C; border-top: 1px solid #1a2744;">
+    <footer class="text-white py-4 mt-auto" style="background-color: var(--bk-navy-2); border-top: 1px solid var(--bk-line);">
         <div class="container text-center">
 
             <!-- Top Row: Logo, Divider, and Letters Graphic -->
@@ -164,16 +172,16 @@
 
             <!-- Social Media Icons Row -->
             <div class="d-flex justify-content-center gap-3 mb-4">
-                <a href="#" class="social-icon-btn d-flex align-items-center justify-content-center rounded-circle text-white text-decoration-none" style="width: 36px; height: 36px; border: 1px solid #1e2d4a; background-color: #0a1122;">
+                <a href="#" class="social-icon-btn d-flex align-items-center justify-content-center rounded-circle text-white text-decoration-none" style="width: 36px; height: 36px; border: 1px solid var(--bk-line); background-color: var(--bk-navy-3);">
                     <i class="bi bi-x"></i>
                 </a>
-                <a href="#" class="social-icon-btn d-flex align-items-center justify-content-center rounded-circle text-white text-decoration-none" style="width: 36px; height: 36px; border: 1px solid #1e2d4a; background-color: #0a1122;">
+                <a href="#" class="social-icon-btn d-flex align-items-center justify-content-center rounded-circle text-white text-decoration-none" style="width: 36px; height: 36px; border: 1px solid var(--bk-line); background-color: var(--bk-navy-3);">
                     <i class="bi bi-twitch"></i>
                 </a>
-                <a href="#" class="social-icon-btn d-flex align-items-center justify-content-center rounded-circle text-white text-decoration-none" style="width: 36px; height: 36px; border: 1px solid #1e2d4a; background-color: #0a1122;">
+                <a href="#" class="social-icon-btn d-flex align-items-center justify-content-center rounded-circle text-white text-decoration-none" style="width: 36px; height: 36px; border: 1px solid var(--bk-line); background-color: var(--bk-navy-3);">
                     <i class="bi bi-twitter-x"></i>
                 </a>
-                <a href="#" class="social-icon-btn d-flex align-items-center justify-content-center rounded-circle text-white text-decoration-none" style="width: 36px; height: 36px; border: 1px solid #1e2d4a; background-color: #0a1122;">
+                <a href="#" class="social-icon-btn d-flex align-items-center justify-content-center rounded-circle text-white text-decoration-none" style="width: 36px; height: 36px; border: 1px solid var(--bk-line); background-color: var(--bk-navy-3);">
                     <i class="bi bi-youtube"></i>
                 </a>
             </div>
@@ -188,24 +196,13 @@
                 </div>
                 <div class="col-md-6 text-md-end text-center">
                     <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-muted text-decoration-none me-3 hover-text-white">Privacy Policy</a>
-                    <a href="#" class="text-muted text-decoration-none hover-text-white">Terms of Service</a>
+                    <a asp-area="" asp-controller="Home" asp-action="Terms" class="text-muted text-decoration-none hover-text-white">Terms of Service</a>
                 </div>
             </div>
 
         </div>
     </footer>
 
-    <style>
-            .social-icon-btn:hover {
-                border-color: #ffb703 !important;
-                color: #ffb703 !important;
-                transition: all 0.2s ease-in-out;
-            }
-
-            .hover-text-white:hover {
-                color: #ffffff !important;
-            }
-    </style>
 
     @if (TempData["Success"] is string successMsg)
     {
@@ -220,15 +217,13 @@
             </div>
         </div>
     }
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script>
-            document.addEventListener("DOMContentLoaded", function() {
-                const el = document.getElementById("flashToast");
-                if (el) new bootstrap.Toast(el).show();
-            });
-    </script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/ajax-helper.js" asp-append-version="true"></script>
+    <script src="~/js/ajax-form.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-    <script src="~/js/sidebar.js"></script>
-    @await RenderSectionAsync("Scripts", required: false)</body>
+    <script src="~/js/sidebar.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
 </html>

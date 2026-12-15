@@ -1,0 +1,120 @@
+@model _bk12.Models.AssignRoleViewModel
+@{
+    ViewData["Title"] = "Manage roles";
+    var currentAdminId = (Guid)(ViewBag.CurrentAdminId ?? Guid.Empty);
+    bool IsSelf(Guid id) => id == currentAdminId;
+}
+
+<div class="container py-4 role-page" id="assignRoleApp" data-assign-url="@Url.Action("AssignRole", "AdminRole")">
+    @Html.AntiForgeryToken()
+
+    <header class="role-heading">
+        <div>
+            <div class="role-eyebrow"><i class="bi bi-shield-check"></i> ACCESS CONTROL</div>
+            <h1>Manage roles</h1>
+            <p>Choose which permissions each person has.</p>
+        </div>
+        <div class="role-count"><i class="bi bi-people"></i><span>@Model.Users.Count() people</span></div>
+    </header>
+
+    <section class="role-panel" aria-label="User role assignments">
+        <div class="role-panel-top">
+            <div>
+                <h2>People and permissions</h2>
+                <p>The User role is included automatically for everyone.</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table role-table mb-0" data-admin-pagination>
+                <thead>
+                    <tr><th scope="col">PERSON</th><th scope="col" class="text-end">ROLES</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        var isSelf = IsSelf(user.UserId);
+                        <tr data-user-row="@user.UserId" data-roles='@System.Text.Json.JsonSerializer.Serialize(user.Roles)'>
+                            <td class="person-cell">
+                                <span class="person-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(user.Username) ? "?" : user.Username.Substring(0, 1).ToUpperInvariant())</span>
+                                <span class="person-name">@user.Username</span>
+                                @if (isSelf)
+                                {
+                                    <span class="you-label">YOU</span>
+                                }
+                            </td>
+                            <td class="roles-cell">
+                                <div class="dropdown role-dropdown">
+                                    <button class="role-dropdown-toggle dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Manage roles for @user.Username">
+                                        <i class="bi bi-sliders2" aria-hidden="true"></i>
+                                        <span>Manage roles</span>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-end role-menu" aria-label="Roles for @user.Username">
+                                        <div class="role-menu-heading">
+                                            <span>Permissions</span>
+                                            <small>Select a role to change access</small>
+                                        </div>
+                                        @foreach (var role in Model.AssignableRoles)
+                                        {
+                                            var hasRole = user.HasRole(role);
+                                            var disabled = hasRole && string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase) && isSelf;
+                                            <button type="button"
+                                                    class="role-toggle-btn role-option @(hasRole ? "unassign is-selected" : "assign")"
+                                                    data-userid="@user.UserId"
+                                                    data-username="@user.Username"
+                                                    data-role="@role"
+                                                    data-assign="@(hasRole ? "false" : "true")"
+                                                    aria-pressed="@(hasRole ? "true" : "false")"
+                                                    aria-label="@(role + (hasRole ? " granted" : " not granted") + " for " + user.Username)"
+                                                    title="@(disabled ? "You cannot remove your own admin role" : hasRole ? "Remove this role" : "Grant this role")"
+                                                @(disabled ? "disabled" : null)>
+                                                <span class="role-checkbox" aria-hidden="true">@(hasRole ? "✓" : "")</span>
+                                                <span class="role-option-name">@role</span>
+                                                @if (disabled)
+                                                {
+                                                    <span class="role-self-note">Required</span>
+                                                }
+                                            </button>
+                                        }
+                                        <div class="role-menu-note"><i class="bi bi-info-circle"></i> Changes require confirmation.</div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="role-panel-foot"><i class="bi bi-info-circle"></i> Each change is saved individually after confirmation.</div>
+    </section>
+</div>
+
+<div id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<div class="modal fade" id="confirmRoleModal" tabindex="-1" aria-hidden="true" aria-labelledby="confirmTitle">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content role-confirm">
+            <div class="modal-header">
+                <div class="confirm-icon"><i class="bi bi-shield-lock"></i></div>
+                <div><div class="confirm-eyebrow">ACCESS CHANGE</div><h5 class="modal-title" id="confirmTitle">Confirm role change</h5></div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="confirmBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="confirmBtn" class="btn btn-amber">Confirm change</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-tabs.css"  asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-table-pager.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/admin-table-pager.js" asp-append-version="true"></script>
+    <script src="~/js/assign-role.js" asp-append-version="true"></script>
+}
+
+

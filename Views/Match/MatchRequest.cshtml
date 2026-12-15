@@ -1,9 +1,9 @@
-﻿@{
+@{
     ViewData["Title"] = "Request Match";
 }
 
 
-<link rel="stylesheet" href="~/css/match.css" />
+<link rel="stylesheet" href="~/css/match.css"  asp-append-version="true" />
 
 <div class="container my-5 form-container">
     @if (TempData["Success"] != null)
@@ -27,7 +27,7 @@
         </div>
     }
 
-    <form asp-action="CreateMatchRequest" method="post">
+    <form asp-action="CreateMatchRequest" method="post" data-ajax-form>
         @Html.AntiForgeryToken()
 
         <div class="card-custom mb-4 position-relative">
@@ -154,29 +154,5 @@
 </div>
 
 @section Scripts {
-    <script>
-        document.getElementById('HomeClubSelect').addEventListener('change', function() {
-            var selectedOpt = this.options[this.selectedIndex];
-            document.getElementById('HomeClubName').textContent = selectedOpt.text;
-            document.getElementById('HomeClubLocation').textContent = selectedOpt.getAttribute('data-location') || 'Phnom Penh, Cambodia';
-            var logo = selectedOpt.getAttribute('data-logo');
-            document.getElementById('HomeClubImg').src = logo ? logo : '/images/placeholder-club.png';
-        });
-
-        document.getElementById('AwayClubSelect').addEventListener('change', function() {
-            var selectedOpt = this.options[this.selectedIndex];
-            document.getElementById('AwayClubName').textContent = selectedOpt.text;
-            document.getElementById('AwayClubLocation').textContent = selectedOpt.getAttribute('data-location') || 'Phnom Penh, Cambodia';
-            var logo = selectedOpt.getAttribute('data-logo');
-            document.getElementById('AwayClubImg').src = logo ? logo : '/images/placeholder-club.png';
-        });
-
-        document.getElementById('StadiumSelect').addEventListener('change', function() {
-            var selectedOpt = this.options[this.selectedIndex];
-            document.getElementById('StadiumName').textContent = selectedOpt.text;
-            document.getElementById('StadiumLocation').textContent = selectedOpt.getAttribute('data-location') || 'Phnom Penh, Cambodia';
-            var img = selectedOpt.getAttribute('data-img');
-            document.getElementById('StadiumImg').src = img ? img : '/images/default-stadium.png';
-        });
-    </script>
+    <script src="~/js/match-request.js" asp-append-version="true"></script>
 }

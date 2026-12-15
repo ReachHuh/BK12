@@ -1,0 +1,312 @@
+@using System.Data
+@using _bk12.Models
+@model DataTable
+
+@{
+    ViewData["Title"] = "My Tickets";
+}
+
+<link rel="stylesheet" href="~/css/ticket-my-tickets.css" asp-append-version="true" />
+
+<div class="container my-5">
+
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+
+        <h2 class="text-white mb-0">
+            <i class="bi bi-ticket-perforated-fill text-warning me-2"></i>
+            My Tickets
+        </h2>
+
+    </div>
+
+    @if (Model == null || Model.Rows.Count == 0)
+    {
+        <div class="alert alert-secondary">
+            You do not have any paid tickets yet.
+        </div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+            <div>
+                <h5 class="text-white mb-1">
+                    Your Tickets
+                </h5>
+
+                <span class="filter-count" id="ticketCount">
+                    Showing all tickets
+                </span>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <select id="ticketFilter" class="form-select ticket-filter">
+                    <option value="all">All Tickets</option>
+                    <option value="valid">Valid Tickets</option>
+                    <option value="used">Used Tickets</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Ticket Container -->
+        <div class="row g-4" id="ticketContainer">
+
+            @foreach (DataRow ticket in Model.Rows)
+            {
+                var ticketUid = Guid.Parse(ticket["Ticket_UID"].ToString()!);
+
+                var zone = ticket["Zone"]?.ToString() ?? "";
+
+                var homeTeam = ticket["Home_Club_Name"]?.ToString() ?? "Home Team";
+                var awayTeam = ticket["Away_Club_Name"]?.ToString() ?? "Away Team";
+                var stadium = ticket["Stadium_Name"]?.ToString() ?? "Stadium";
+
+                var sideClass = zone == "B" ? "side-blue" : "";
+                var cardClass = zone == "B" ? "zone-b" : "zone-a";
+
+                var schedule = ticket["Schedule"] == DBNull.Value ? (DateTime?)null: Convert.ToDateTime(ticket["Schedule"]);
+
+                var scheduleText = schedule?.ToString("ddd, dd MMM yyyy • HH:mm") ?? "Not scheduled";
+
+                var usedAt = ticket["Used_At"] == DBNull.Value
+                    ? (DateTime?)null
+                    : Convert.ToDateTime(ticket["Used_At"]);
+
+                var isUsed = usedAt.HasValue;
+
+                var status = isUsed ? "used" : "valid";
+
+                var qrImage = !isUsed
+                    ? "data:image/png;base64," +
+                        Convert.ToBase64String(Global.GenerateQr(ticketUid))
+                    : "";
+
+                <div class="col-12 ticket-item"
+                     data-ticket-status="@status">
+
+                    <div class="card ticket-card text-white shadow border-0 @cardClass @(isUsed ? "ticket-used" : "")">
+
+                        <div class="d-flex">
+
+                            <div class="ticket-main p-4">
+
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <img src="~/images/footer/letters.png"
+                                         alt="BK12"
+                                         class="ticket-logo" />
+                                    <div class="text-end">
+                                        <div class="ticket-label">
+                                            Match Ticket
+                                        </div>
+                                        <div class="ticket-label"
+                                             style="@(zone == "B" ? "color:#fff;" : "color:#ffc107;")">
+                                            Zone @zone
+                                        </div>
+                                    </div>
+                                </div>
+                                <h4 class="ticket-title mt-4 mb-4">
+
+                                    @homeTeam
+                                    <span class="vs">VS</span>
+                                    @awayTeam
+
+                                </h4>
+
+                                <div class="ticket-meta-grid">
+
+                                    <div>
+                                        <div class="lbl">Date</div>
+                                        <div class="val">
+                                            @schedule?.ToString("dd MMM yyyy")
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="lbl">Kick-off</div>
+                                        <div class="val">
+                                            @schedule?.ToString("HH:mm")
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="lbl">Stadium</div>
+                                        <div class="val">
+                                            @stadium
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                @if (isUsed)
+                                {
+
+                                    <div class="mt-3 text-danger small">
+
+                                        <i class="bi bi-clock-history me-1"></i>
+
+                                        Scanned at:
+                                        @usedAt.Value.ToString("dd MMM yyyy • HH:mm:ss")
+
+                                    </div>
+                                }
+                                else
+                                {
+                                    <button type="button"
+                                            class="btn btn-warning rounded-pill px-4 mt-4"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#ticketQrModal"
+                                            data-qr="@qrImage"
+                                            data-home="@homeTeam"
+                                            data-away="@awayTeam"
+                                            data-zone="@zone"
+                                            data-stadium="@stadium"
+                                            data-schedule="@scheduleText"
+                                            data-ticket-id="@ticketUid">
+
+                                        <i class="bi bi-qr-code me-1"></i>
+                                        View QR
+
+                                    </button>
+                                }
+
+                            </div>
+
+                            <!-- Zone Sidebar -->
+                            <div class="ticket-side @sideClass">
+
+                                <div class="zone-label">
+                                    Zone
+                                </div>
+                                <div class="zone-letter">
+                                    @zone
+                                </div>
+                                @if (!isUsed)
+                                {
+                                    <div class="qr-wrap">
+                                        <img src="@qrImage"
+                                             alt="Ticket QR code" />
+                                    </div>
+                                    <div class="side-status text-light">
+                                        Valid
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="side-status text-danger">
+                                        Used
+                                    </div>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+            <!-- No Matching Tickets Message -->
+            <div class="col-12 text-center py-5 d-none"
+                 id="noTicketsMessage">
+
+                <i class="bi bi-ticket-perforated text-warning"
+                   style="font-size:3rem;"></i>
+
+                <h5 class="text-white mt-3">
+                    No Tickets Found
+                </h5>
+
+                <p class="text-white-50">
+                    There are no tickets in this category.
+                </p
+            </div>
+        </div>
+    }
+</div>
+
+
+<!-- QR CODE MODAL -->
+<div class="modal fade" id="ticketQrModal" tabindex="-1" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content bg-dark text-white border border-warning">
+
+            <div class="modal-header border-secondary">
+
+                <h5 class="modal-title">
+
+                    <i class="bi bi-ticket-perforated-fill text-warning me-2"></i>
+
+                    Your Match Ticket
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+            </div>
+
+            <div class="modal-body text-center">
+
+                <span id="modalZone"
+                      class="badge bg-warning text-dark">
+                </span>
+
+                <h5 id="modalMatch" class="mt-3 mb-3"></h5>
+
+                <p id="modalSchedule"
+                   class="text-white-50 small mb-1">
+                </p>
+
+                <p id="modalStadium"
+                   class="text-white-50 small mb-3">
+                </p>
+
+                <div class="bg-white d-inline-block p-3 rounded-3 my-2">
+
+                    <img id="modalQrImage"
+                         alt="Ticket QR code"
+                         width="230"
+                         height="230" />
+
+                </div>
+
+                <p class="text-warning small mt-3 mb-1">
+                    Show this QR code to staff at the entrance.
+                </p>
+
+                <p id="modalTicketId"
+                   class="text-white-50 small text-break mb-0">
+                </p>
+
+            </div>
+
+            <div class="modal-footer border-secondary justify-content-center">
+
+                <button type="button"
+                        class="btn btn-warning rounded-pill px-4"
+                        data-bs-dismiss="modal">
+
+                    Done
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <script src="~/js/ticket-my-tickets.js" asp-append-version="true"></script>
+
+}

@@ -6,11 +6,9 @@ using _bk12.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -30,10 +28,6 @@ public class RegisterModel : PageModel
     private readonly IUserStore<_bk12.Data.ApplicationUser> _userStore;
     private readonly IUserEmailStore<_bk12.Data.ApplicationUser> _emailStore;
     private readonly ILogger<RegisterModel> _logger;
-    private readonly IEmailSender _emailSender;
-    private readonly EmailService _emailService;
-    private readonly ApplicationDbContext _context;
-    private readonly IWebHostEnvironment _webHostEnvironment;
     private readonly OtpHelperService _otpHelperService;
 
     public RegisterModel(
@@ -41,10 +35,6 @@ public class RegisterModel : PageModel
     IUserStore<_bk12.Data.ApplicationUser> userStore,
     SignInManager<_bk12.Data.ApplicationUser> signInManager,
     ILogger<RegisterModel> logger,
-    IEmailSender emailSender,
-    EmailService emailService,
-    ApplicationDbContext context,
-    IWebHostEnvironment webHostEnvironment,
     OtpHelperService otpHelperService)
     {
         _userManager = userManager;
@@ -52,10 +42,6 @@ public class RegisterModel : PageModel
         _emailStore = GetEmailStore();
         _signInManager = signInManager;
         _logger = logger;
-        _emailSender = emailSender;
-        _emailService = emailService;
-        _context = context;
-        _webHostEnvironment = webHostEnvironment;
         _otpHelperService = otpHelperService;
     }
 

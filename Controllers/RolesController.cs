@@ -36,7 +36,9 @@ namespace _bk12.Controllers
                 return Forbid(); 
 
             await _roleSessionService.SignInWithRoleAsync(HttpContext, user, role, isPersistent: true);
-            
+            if (string.Equals(Request.Headers["X-Requested-With"], "XMLHttpRequest", StringComparison.OrdinalIgnoreCase))
+                return Json(new { success = true, message = $"Switched to {role} role.", redirectUrl = Url.Action("Index", "Home") });
+
             return RedirectToAction("Index", "Home");
         }
     }

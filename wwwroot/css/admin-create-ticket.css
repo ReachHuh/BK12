@@ -1,0 +1,275 @@
+.create-ticket-page {
+    --ticket-ink: #070b22;
+    --ticket-panel: #0c1430;
+    --ticket-panel-raised: #111d3c;
+    --ticket-line: rgba(191, 205, 232, .14);
+    --ticket-gold: #efb94f;
+    --ticket-copy: #e8edf8;
+    --ticket-muted: #95a2bd;
+    color: var(--ticket-copy);
+    max-width: 1440px;
+}
+
+.create-ticket-heading,
+.ticket-sales-heading,
+.ticket-sales-toolbar,
+.ticket-sales-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.create-ticket-heading {
+    margin: .5rem 0 1.5rem;
+}
+
+.create-ticket-eyebrow {
+    color: var(--ticket-gold);
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.create-ticket-heading h1 {
+    margin: .3rem 0 .25rem;
+    color: #fff;
+    font-size: clamp(1.8rem, 3vw, 2.55rem);
+    font-weight: 800;
+    letter-spacing: -.035em;
+}
+
+.create-ticket-heading p,
+.ticket-sales-heading p {
+    margin: 0;
+    color: var(--ticket-muted);
+}
+
+.create-ticket-refresh,
+.btn-ticket-primary,
+.btn-ticket-secondary {
+    border-radius: 10px;
+    font-weight: 750;
+    transition: transform .15s ease, background-color .15s ease;
+}
+
+.create-ticket-refresh {
+    padding: .72rem 1rem;
+    color: var(--ticket-copy);
+    background: var(--ticket-panel);
+    border: 1px solid var(--ticket-line);
+    white-space: nowrap;
+}
+
+.create-ticket-refresh:hover {
+    color: #fff;
+    border-color: var(--ticket-gold);
+    transform: translateY(-1px);
+}
+
+.create-ticket-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .85rem;
+    margin-bottom: 1rem;
+}
+
+.ticket-metric-card {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    min-height: 94px;
+    padding: 1rem 1.15rem;
+    background: linear-gradient(145deg, rgba(17, 29, 60, .98), rgba(10, 17, 40, .98));
+    border: 1px solid var(--ticket-line);
+    border-radius: 14px;
+}
+
+.ticket-metric-icon,
+.ticket-workflow-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    color: var(--ticket-gold);
+    background: rgba(239, 185, 79, .12);
+    border: 1px solid rgba(239, 185, 79, .18);
+    border-radius: 12px;
+    font-size: 1.1rem;
+}
+
+.ticket-metric-icon-green { color: #55d6a4; background: rgba(85, 214, 164, .1); border-color: rgba(85, 214, 164, .16); }
+.ticket-metric-icon-blue,
+.ticket-workflow-icon-blue { color: #80adff; background: rgba(87, 137, 255, .12); border-color: rgba(87, 137, 255, .18); }
+.ticket-metric-icon-red { color: #ff8993; background: rgba(255, 103, 119, .1); border-color: rgba(255, 103, 119, .16); }
+
+.ticket-metric-label {
+    display: block;
+    color: var(--ticket-muted);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+
+.ticket-metric-card strong {
+    display: block;
+    margin-top: .15rem;
+    color: #fff;
+    font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.ticket-recovery-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.ticket-workflow-card,
+.ticket-sales-panel {
+    min-width: 0;
+    padding: 1.25rem;
+    background: linear-gradient(150deg, var(--ticket-panel), #090f28);
+    border: 1px solid var(--ticket-line);
+    border-radius: 16px;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .12);
+}
+
+.ticket-workflow-primary { border-color: rgba(239, 185, 79, .35); }
+
+.ticket-workflow-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: .9rem;
+}
+
+.ticket-workflow-step {
+    color: var(--ticket-gold);
+    font-size: .7rem;
+    font-weight: 850;
+    letter-spacing: .12em;
+}
+
+.ticket-workflow-step span { margin-left: .35rem; color: var(--ticket-muted); letter-spacing: .05em; }
+
+.ticket-workflow-card h2,
+.ticket-sales-heading h2 {
+    margin: 0 0 .35rem;
+    color: #fff;
+    font-size: 1.06rem;
+    font-weight: 780;
+}
+
+.ticket-workflow-card > p,
+.ticket-sales-heading p {
+    color: var(--ticket-muted);
+    font-size: .86rem;
+    line-height: 1.55;
+}
+
+.ticket-input-group .form-control,
+.ticket-status-filter {
+    min-height: 44px;
+    color: #f8fafc;
+    background-color: var(--ticket-ink);
+    border-color: var(--ticket-line);
+}
+
+.ticket-input-group .form-control::placeholder,
+.ticket-search-box input::placeholder { color: #73819e; }
+
+.ticket-input-group .form-control:focus,
+.ticket-status-filter:focus,
+.ticket-search-box:focus-within {
+    border-color: var(--ticket-gold);
+    box-shadow: 0 0 0 .2rem rgba(239, 185, 79, .12);
+}
+
+.btn-ticket-primary { color: #17130c; background: var(--ticket-gold); border: 1px solid var(--ticket-gold); }
+.btn-ticket-primary:hover { color: #17130c; background: #ffd171; transform: translateY(-1px); }
+.btn-ticket-secondary { color: var(--ticket-gold); background: rgba(239, 185, 79, .08); border: 1px solid rgba(239, 185, 79, .45); }
+.btn-ticket-secondary:hover { color: #17130c; background: var(--ticket-gold); }
+.ticket-field-label { margin: .15rem 0 .4rem; color: var(--ticket-muted); font-size: .75rem; font-weight: 750; }
+.ticket-workflow-note { margin-top: .75rem; color: var(--ticket-muted); font-size: .75rem; }
+
+.ticket-match-preview {
+    margin-top: 1rem;
+    padding: .95rem;
+    background: rgba(239, 185, 79, .07);
+    border: 1px solid rgba(239, 185, 79, .32);
+    border-radius: 12px;
+}
+
+.ticket-match-preview-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.ticket-match-summary { margin-top: .25rem; color: #f8fafc; font-size: .85rem; line-height: 1.5; overflow-wrap: anywhere; }
+
+.ticket-sales-panel { padding: 0; overflow: hidden; }
+.ticket-sales-heading { align-items: flex-start; padding: 1.25rem 1.35rem 1rem; border-bottom: 1px solid var(--ticket-line); }
+.ticket-sales-heading h2 { margin: .25rem 0; font-size: 1.2rem; }
+.ticket-page-size-label { display: flex; align-items: center; gap: .5rem; color: var(--ticket-muted); font-size: .77rem; white-space: nowrap; }
+.ticket-page-size-label select { width: auto; min-width: 70px; color: var(--ticket-copy); background-color: var(--ticket-ink); border-color: var(--ticket-line); }
+
+.ticket-sales-toolbar { justify-content: flex-start; flex-wrap: wrap; padding: .85rem 1.35rem; background: rgba(5, 10, 30, .42); border-bottom: 1px solid var(--ticket-line); }
+.ticket-search-box { display: flex; align-items: center; gap: .65rem; flex: 1 1 300px; max-width: 520px; min-height: 40px; padding: 0 .75rem; color: var(--ticket-muted); background: var(--ticket-ink); border: 1px solid var(--ticket-line); border-radius: 9px; }
+.ticket-search-box input { width: 100%; min-width: 0; color: #fff; background: transparent; border: 0; outline: 0; font-size: .84rem; }
+.ticket-search-box kbd { padding: .1rem .35rem; color: var(--ticket-muted); background: #121b35; border: 1px solid var(--ticket-line); border-radius: 4px; font-size: .7rem; }
+.ticket-status-filter { width: auto; min-width: 170px; min-height: 40px; font-size: .82rem; }
+
+.ticket-sales-table-wrap { min-height: 230px; }
+.ticket-sales-table { min-width: 860px; color: var(--ticket-copy); border-collapse: separate; border-spacing: 0; }
+.ticket-sales-table thead th { padding: .8rem 1rem; color: #aab6ce; background: #101a35; border-bottom: 1px solid var(--ticket-line); font-size: .68rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+.ticket-sales-table tbody td { padding: .9rem 1rem; color: var(--ticket-copy); background: transparent; border-bottom: 1px solid rgba(255, 255, 255, .055); font-size: .84rem; vertical-align: middle; }
+.ticket-sales-table tbody tr:hover td { background: rgba(255, 255, 255, .025); }
+.ticket-sales-table .tx-receipt { color: var(--ticket-gold); font-weight: 800; }
+.ticket-sales-table .tx-amount { color: #fff; font-variant-numeric: tabular-nums; }
+.ticket-table-message { height: 200px; color: var(--ticket-muted) !important; text-align: center; }
+.ticket-table-loading tbody { opacity: .55; }
+.btn-ticket-refund { color: #ff9ca4; border-color: rgba(255, 137, 147, .38); }
+.btn-ticket-refund:hover { color: #fff; background: rgba(190, 47, 66, .35); border-color: #ff8993; }
+
+.ticket-sales-footer { min-height: 62px; padding: .65rem 1.35rem; color: var(--ticket-muted); font-size: .78rem; }
+.ticket-sales-pagination { display: flex; align-items: center; justify-content: flex-end; gap: .3rem; }
+.ticket-page-btn { min-width: 34px; height: 34px; padding: 0 .5rem; color: #dbe4f5; background: #101a35; border: 1px solid var(--ticket-line); border-radius: 8px; font-size: .8rem; }
+.ticket-page-btn:hover:not(:disabled), .ticket-page-btn.active { color: #17130c; background: var(--ticket-gold); border-color: var(--ticket-gold); }
+.ticket-page-btn:disabled { opacity: .4; cursor: not-allowed; }
+.ticket-page-ellipsis { padding: 0 .1rem; color: var(--ticket-muted); }
+
+#toastContainer {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 3000;
+    width: min(360px, calc(100vw - 2rem));
+}
+
+#toastContainer .approvals-toast { padding: .75rem 1rem; margin-bottom: .5rem; border-radius: 10px; box-shadow: 0 10px 25px rgba(0, 0, 0, .35); }
+#toastContainer .toast-success { color: #8ef0c3; background: #0e332a; border: 1px solid #248a66; }
+#toastContainer .toast-error { color: #ffc0c4; background: #3a1c29; border: 1px solid #a83e58; }
+
+@media (max-width: 900px) {
+    .create-ticket-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ticket-recovery-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 575.98px) {
+    .create-ticket-page { padding-top: 1rem !important; }
+    .create-ticket-heading { align-items: flex-start; flex-direction: column; }
+    .create-ticket-refresh { align-self: stretch; }
+    .create-ticket-metrics { gap: .55rem; }
+    .ticket-metric-card { min-height: 78px; gap: .6rem; padding: .7rem; }
+    .ticket-metric-icon { width: 36px; height: 36px; font-size: .95rem; }
+    .ticket-metric-card strong { font-size: 1.08rem; }
+    .ticket-metric-label { font-size: .64rem; }
+    .ticket-workflow-card { padding: 1rem; }
+    .ticket-sales-heading { flex-direction: column; padding: 1rem; }
+    .ticket-sales-toolbar { align-items: stretch; padding: .75rem 1rem; }
+    .ticket-search-box, .ticket-status-filter { width: 100%; max-width: none; }
+    .ticket-sales-footer { align-items: flex-start; flex-direction: column; padding: .75rem 1rem; }
+    .ticket-sales-pagination { width: 100%; justify-content: center; }
+}

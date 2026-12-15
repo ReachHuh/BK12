@@ -31,19 +31,13 @@ public class ExternalLoginModel : PageModel
     private readonly IUserEmailStore<_bk12.Data.ApplicationUser> _emailStore;
     private readonly IEmailSender _emailSender;
     private readonly ILogger<ExternalLoginModel> _logger;
-    private readonly ApplicationDbContext _context;
-    private readonly EmailService _emailService;
-    private readonly IWebHostEnvironment _webHostEnvironment;
 
     public ExternalLoginModel(
         SignInManager<_bk12.Data.ApplicationUser> signInManager,
         UserManager<_bk12.Data.ApplicationUser> userManager,
         IUserStore<_bk12.Data.ApplicationUser> userStore,
         ILogger<ExternalLoginModel> logger,
-        IEmailSender emailSender,
-        ApplicationDbContext context,
-        EmailService emailService,
-        IWebHostEnvironment webHostEnvironment)
+        IEmailSender emailSender)
     {
         _signInManager = signInManager;
         _userManager = userManager;
@@ -51,9 +45,6 @@ public class ExternalLoginModel : PageModel
         _emailStore = GetEmailStore();
         _logger = logger;
         _emailSender = emailSender;
-        _context = context;
-        _emailService = emailService;
-        _webHostEnvironment = webHostEnvironment;
     }
 
     /// <summary>

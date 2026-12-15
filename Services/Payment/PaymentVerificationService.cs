@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Data;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using _bk12.Data;
@@ -9,6 +11,7 @@ namespace _bk12.Services.Payment
 {
     public class PaymentVerificationService
     {
+        private static readonly ConcurrentDictionary<int, SemaphoreSlim> SaleVerificationLocks = new();
         private readonly Connection _db;
         private readonly BakongService _bakongService;
 
@@ -41,6 +44,25 @@ namespace _bk12.Services.Payment
         {
             if (saleId <= 0)
             {
+                return await VerifyCoreAsync(saleId, userId);
+            }
+
+            SemaphoreSlim saleLock = SaleVerificationLocks.GetOrAdd(saleId, _ => new SemaphoreSlim(1, 1));
+            await saleLock.WaitAsync();
+            try
+            {
+                return await VerifyCoreAsync(saleId, userId);
+            }
+            finally
+            {
+                saleLock.Release();
+            }
+        }
+
+        private async Task<PaymentVerificationResult> VerifyCoreAsync(int saleId, Guid userId)
+        {
+            if (saleId <= 0)
+            {
                 return new PaymentVerificationResult
                 {
                     Success = false,
@@ -68,6 +90,14 @@ namespace _bk12.Services.Payment
 
             DataRow sale = saleDt.Rows[0];
             string status = sale["Sale_Status"]?.ToString() ?? string.Empty;
+            decimal expectedAmount = sale.Table.Columns.Contains("Total_Amount") && sale["Total_Amount"] != DBNull.Value
+                ? Convert.ToDecimal(sale["Total_Amount"])
+                : sale.Table.Columns.Contains("Sale_Amount") && sale["Sale_Amount"] != DBNull.Value
+                    ? Convert.ToDecimal(sale["Sale_Amount"])
+                    : 0m;
+            int? matchId = sale.Table.Columns.Contains("Match_ID") && sale["Match_ID"] != DBNull.Value
+                ? Convert.ToInt32(sale["Match_ID"])
+                : null;
 
             if (string.Equals(status, "Paid", StringComparison.OrdinalIgnoreCase))
             {
@@ -75,7 +105,14 @@ namespace _bk12.Services.Payment
                 {
                     Success = true,
                     Status = "Paid",
-                    Message = "Payment confirmed! Your tickets are ready."
+                    Message = "Payment confirmed! Your tickets are ready.",
+                    ReceiptId = ReadOptionalString(sale, "Receipt_ID"),
+                    TransactionHash = ReadOptionalString(sale, "Transaction_Hash"),
+                    OrderAmount = expectedAmount,
+                    PaidAmount = ReadOptionalDecimal(sale, "Paid_Amount") ?? expectedAmount,
+                    Currency = "USD",
+                    PaidAtUtc = ReadOptionalDate(sale, "Paid_Date", "PaidAtUtc", "TransactionDate"),
+                    MatchId = matchId
                 };
             }
 
@@ -90,10 +127,6 @@ namespace _bk12.Services.Payment
             }
 
             string md5 = sale["QR_MD5"]?.ToString() ?? string.Empty;
-            decimal expectedAmount = sale.Table.Columns.Contains("Total_Amount") && sale["Total_Amount"] != DBNull.Value
-                ? Convert.ToDecimal(sale["Total_Amount"])
-                : 0m;
-
             if (string.IsNullOrWhiteSpace(md5))
             {
                 return new PaymentVerificationResult
@@ -139,14 +172,13 @@ namespace _bk12.Services.Payment
                 }
             }
 
-            // Allowed values by CK_Bakong_Verification_Status:
             string logStatus = isPaid
                 ? "Success"
                 : transaction == null
-                    ? "Failed"
-                    : transaction.ErrorCode == 1 || transaction.ResponseCode == 1
-                        ? "NotFound"
-                        : "Pending";
+                ? "Failed"
+                : transaction.ErrorCode == 1 || transaction.ResponseCode == 1
+                ? "NotFound"
+                : "Pending";
 
             await SaveBakongLog(
                 saleId,
@@ -169,7 +201,6 @@ namespace _bk12.Services.Payment
                 };
             }
 
-            // Mark Sale as Paid, record Paid_At, and activate linked tickets
             string? transactionHash = transaction!.Data!.Hash;
 
             if (string.IsNullOrWhiteSpace(transactionHash))
@@ -181,7 +212,6 @@ namespace _bk12.Services.Payment
                     Message = "Bakong transaction hash is missing."
                 };
             }
-            int? matchId = sale["Match_ID"] == DBNull.Value ? null: Convert.ToInt32(sale["Match_ID"]);
             string receiptId = generateReceipt();
             SqlParameter[] confirmParams = _db.CreateParams(
                 ("@Sale_ID", saleId),
@@ -211,8 +241,39 @@ namespace _bk12.Services.Payment
             {
                 Success = true,
                 Status = "Paid",
-                Message = "Payment confirmed! Your tickets are now active."
+                Message = "Payment confirmed! Your tickets are now active.",
+                ReceiptId = receiptId,
+                TransactionHash = transactionHash,
+                OrderAmount = expectedAmount,
+                PaidAmount = transaction.Data.Amount,
+                Currency = transaction.Data.Currency,
+                PaidAtUtc = transaction.Data.CreatedDateMs.HasValue
+                    ? DateTimeOffset.FromUnixTimeMilliseconds((long)transaction.Data.CreatedDateMs.Value).UtcDateTime
+                    : DateTime.UtcNow,
+                MatchId = matchId
             };
+        }
+
+        private static string? ReadOptionalString(DataRow row, string columnName) =>
+            row.Table.Columns.Contains(columnName) && row[columnName] != DBNull.Value
+                ? row[columnName].ToString()?.Trim()
+                : null;
+
+        private static decimal? ReadOptionalDecimal(DataRow row, string columnName) =>
+            row.Table.Columns.Contains(columnName) && row[columnName] != DBNull.Value
+                ? Convert.ToDecimal(row[columnName])
+                : null;
+
+        private static DateTime? ReadOptionalDate(DataRow row, params string[] columnNames)
+        {
+            foreach (string columnName in columnNames)
+            {
+                if (row.Table.Columns.Contains(columnName) && row[columnName] != DBNull.Value &&
+                    DateTime.TryParse(row[columnName].ToString(), out DateTime date))
+                    return date.ToUniversalTime();
+            }
+
+            return null;
         }
 
         private async Task SaveBakongLog(

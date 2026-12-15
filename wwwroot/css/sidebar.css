@@ -203,14 +203,81 @@ body {
     background: rgba(0, 0, 0, .22);
 }
 
-/* ---------- Mobile ---------- */
+/* ---------- Mobile drawer ---------- */
+.mobile-sidebar-toggle,
+.mobile-sidebar-backdrop {
+    display: none !important;
+}
+
 @media (max-width: 768px) {
-    .app-shell {
-        flex-direction: column;
+    .bk-shell > .sidebar {
+        position: fixed;
+        z-index: 1051;
+        inset: 0 auto 0 0;
+        width: min(var(--sb-width), 84vw);
+        height: 100vh;
+        height: 100dvh;
+        padding-top: max(1.25rem, env(safe-area-inset-top));
+        overflow-y: auto;
+        box-shadow: 12px 0 36px rgba(0, 0, 0, .4);
+        transform: translateX(-105%);
+        transition: transform .22s ease;
+        visibility: hidden;
     }
 
-    .sidebar {
-        width: 100%;
-        flex-basis: auto;
+    .bk-shell > .sidebar.is-open {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    .mobile-sidebar-toggle {
+        position: fixed;
+        z-index: 1053;
+        left: max(1rem, env(safe-area-inset-left));
+        bottom: max(1rem, env(safe-area-inset-bottom));
+        display: grid !important;
+        width: 56px;
+        height: 56px;
+        place-items: center;
+        padding: 0;
+        border: 2px solid #ffe08a;
+        border-radius: 50%;
+        background: #e9a93b;
+        color: #101426;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, .45);
+        font-size: 1.75rem;
+        line-height: 1;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-sidebar-toggle:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+    }
+
+    .mobile-sidebar-backdrop.is-visible {
+        position: fixed;
+        z-index: 1050;
+        inset: 0;
+        display: block !important;
+        background: rgba(2, 5, 18, .68);
+        backdrop-filter: blur(2px);
+    }
+
+    body.sidebar-open {
+        overflow: hidden;
+    }
+}
+
+@media (min-width: 576px) {
+    .bk-navbar .navbar-toggler {
+        display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bk-shell > .sidebar {
+        transition: none;
     }
 }

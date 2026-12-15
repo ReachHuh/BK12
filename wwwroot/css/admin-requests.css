@@ -1,0 +1,162 @@
+body {
+        background-color: #04071C;
+        color: #f8fafc;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .figma-card {
+        background-color: #0a1122;
+        border: 1px solid #1a2744;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .figma-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+
+        .figma-table thead tr {
+            background-color: #1e2d4a !important;
+            border-radius: 50px;
+        }
+
+        .figma-table th {
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 14px 18px;
+            border: none;
+            white-space: nowrap;
+        }
+
+            .figma-table th:first-child {
+                border-top-left-radius: 30px;
+                border-bottom-left-radius: 30px;
+                padding-left: 24px;
+            }
+
+            .figma-table th:last-child {
+                border-top-right-radius: 30px;
+                border-bottom-right-radius: 30px;
+                padding-right: 24px;
+            }
+
+        .figma-table td {
+            background-color: transparent;
+            color: #e2e8f0;
+            border-bottom: 1px solid #121c33;
+            vertical-align: middle;
+            padding: 16px 18px;
+            font-size: 0.85rem;
+        }
+
+        .figma-table tr:hover td {
+            background-color: rgba(30, 45, 74, 0.3);
+        }
+
+    .status-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+
+    .status-approved {
+        color: #22c55e;
+    }
+
+        .status-approved .status-dot {
+            background-color: #22c55e;
+        }
+
+    .status-rejected {
+        color: #ef4444;
+    }
+
+        .status-rejected .status-dot {
+            background-color: #ef4444;
+        }
+
+    .status-canceled {
+        color: #f97316;
+    }
+
+        .status-canceled .status-dot {
+            background-color: #f97316;
+        }
+
+    .status-pending {
+        color: #eab308;
+    }
+
+        .status-pending .status-dot {
+            background-color: #eab308;
+        }
+
+    .pagination-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 20px;
+        margin-top: 10px;
+        border-top: 1px solid #121c33;
+        color: #94a3b8;
+        font-size: 0.85rem;
+    }
+
+    .figma-page-btn {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        color: #94a3b8;
+        text-decoration: none;
+        margin: 0 3px;
+        font-weight: 500;
+        border: 1px solid transparent;
+        transition: all 0.2s;
+    }
+
+        .figma-page-btn:hover {
+            color: #ffffff;
+            background-color: #1e2d4a;
+        }
+
+        .figma-page-btn.active {
+            background-color: #f59e0b;
+            color: #0a1122;
+            font-weight: 700;
+        }
+
+        .figma-page-btn.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+    .rows-dropdown {
+        background-color: #121c33;
+        color: #94a3b8;
+        border: 1px solid #1e2d4a;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 0.8rem;
+    }
+
+    #requestsTabs .nav-link {
+        color: #94a3b8;
+        border: none;
+        border-bottom: 2px solid transparent;
+    }
+
+        #requestsTabs .nav-link.active {
+            color: #f59e0b;
+            background: transparent;
+            border-bottom-color: #f59e0b;
+            font-weight: 600;
+        }

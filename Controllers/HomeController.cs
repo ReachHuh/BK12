@@ -2,7 +2,6 @@ using _bk12.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System.Data;
 using System.Diagnostics;
 
@@ -45,6 +44,10 @@ namespace _bk12.Controllers
         }
         [Authorize(Roles = "User")]
         public IActionResult Privacy()
+        {
+            return View();
+        }
+        public IActionResult Terms()
         {
             return View();
         }

@@ -9,20 +9,14 @@ namespace _bk12.Areas.Identity.Pages.Account
     [AllowAnonymous]
     public class LinkAccountPromptModel : PageModel
     {
-        private readonly ApplicationDbContext _context;
-        private readonly EmailService _emailService;
-        private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly OtpHelperService _otpHelperService;
         private readonly ILogger<LinkAccountPromptModel> _logger;
 
         public LinkAccountPromptModel(
-            ApplicationDbContext context,
-            EmailService emailService,
-            IWebHostEnvironment webHostEnvironment,
+            OtpHelperService otpHelperService,
             ILogger<LinkAccountPromptModel> logger)
         {
-            _context = context;
-            _emailService = emailService;
-            _webHostEnvironment = webHostEnvironment;
+            _otpHelperService = otpHelperService;
             _logger = logger;
         }
 
@@ -62,37 +56,7 @@ namespace _bk12.Areas.Identity.Pages.Account
                 return RedirectToPage("./Login");
             }
 
-            var otp = Random.Shared.Next(100000, 1000000).ToString();
-            var otpRecord = new _bk12.Models.EmailOtp
-            {
-                User_ID = userId,
-                OTP_Code = otp,
-                Expiry_Date = DateTime.Now.AddMinutes(5),
-                Is_Used = false,
-                Created_Date = DateTime.Now,
-                Otp_purpose = "LinkGoogle"
-            };
-
-            _context.Email_OTPs.Add(otpRecord);
-            await _context.SaveChangesAsync();
-
-            var templatePath = Path.Combine(_webHostEnvironment.ContentRootPath, "Models", "LoginOtpEmail.html");
-            string emailBody;
-            if (System.IO.File.Exists(templatePath))
-            {
-                emailBody = await System.IO.File.ReadAllTextAsync(templatePath);
-                emailBody = emailBody.Replace("{otp}", otp);
-            }
-            else
-            {
-                emailBody = $"<p>Your BK12 Verification Code is: <strong>{otp}</strong>. Expires in 5 minutes.</p>";
-            }
-
-            await _emailService.SendEmailAsync(
-                Email,
-                "BK12 Verification Code",
-                emailBody
-            );
+            await _otpHelperService.GenerateAndSendOtpAsync(userId, Email, "LinkGoogle");
 
             TempData["GoogleLoginProvider"] = LoginProvider;
             TempData["GoogleProviderKey"] = ProviderKey;

@@ -10,7 +10,6 @@ using System.Data;
 using Microsoft.Data.SqlClient;
 using System.IO;
 using System.Threading.Tasks;
-using Humanizer;
 
 namespace _bk12.Controllers
 {
@@ -111,6 +110,7 @@ namespace _bk12.Controllers
             if (!ModelState.IsValid)
             {
                 ViewBag.StadiumId = id;
+                if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.ValidationFailure(this, "The stadium changes could not be saved.");
                 return View(model);
             }
 
@@ -134,6 +134,7 @@ namespace _bk12.Controllers
                 await _db.ExecuteDB("ADMIN_EDIT_STADIUM", adminEditParams);
 
                 TempData["Success"] = "Stadium updated successfully!";
+                if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.Success(this, TempData["Success"]!.ToString()!, Url.Action(nameof(StadiumManage)));
                 return RedirectToAction(nameof(StadiumManage));
             }
 
@@ -155,6 +156,7 @@ namespace _bk12.Controllers
 
             await _db.ExecuteDB("STADIUM_REQUEST", requestParameters);
             TempData["Success"] = "Your stadium edit request has been submitted to the admin for approval.";
+            if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.Success(this, TempData["Success"]!.ToString()!, Url.Action(nameof(StadiumManage)));
             return RedirectToAction(nameof(StadiumManage));
         }
 
@@ -204,6 +206,8 @@ namespace _bk12.Controllers
             await _db.ExecuteDB("TOGGLE_STADIUM_STATUS", paramsToggle);
 
             TempData["Success"] = "Stadium status updated successfully!";
+            if (AjaxFormResponse.IsAjax(Request))
+                return AjaxFormResponse.Success(this, TempData["Success"]!.ToString()!, reload: true);
             return RedirectToAction(nameof(StadiumManage));
         }
 
@@ -241,6 +245,7 @@ namespace _bk12.Controllers
 
             if (!ModelState.IsValid)
             {
+                if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.ValidationFailure(this, "The stadium request could not be submitted.");
                 return View(model);
             }
 
@@ -286,6 +291,7 @@ namespace _bk12.Controllers
                 await _db.ExecuteDB("ADD_STADIUM", adminParams);
 
                 TempData["Success"] = "Stadium created successfully!";
+                if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.Success(this, TempData["Success"]!.ToString()!, Url.Action(nameof(StadiumManage)));
                 return RedirectToAction(nameof(StadiumManage));
             }
 
@@ -296,6 +302,7 @@ namespace _bk12.Controllers
                 int pendingCount = Convert.ToInt32(pendingTable.Rows[0]["PendingCount"]);
                 if (pendingCount > 0)
                 {
+                    if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.Failure(this, "You already have a pending stadium request. Please wait for the admin to review it.");
                     TempData["Error"] = "You already have a pending stadium request. Please wait for the admin to review it.";
                     return View(model);
                 }
@@ -320,6 +327,7 @@ namespace _bk12.Controllers
             await _db.ExecuteDB("STADIUM_REQUEST", requestParameters);
 
             TempData["Success"] = "Your stadium request has been submitted successfully and is pending approval.";
+            if (AjaxFormResponse.IsAjax(Request)) return AjaxFormResponse.Success(this, TempData["Success"]!.ToString()!, Url.Action(nameof(StadiumManage)));
             return RedirectToAction(nameof(StadiumManage));
         }
     }

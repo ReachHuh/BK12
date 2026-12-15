@@ -1,0 +1,31 @@
+body {
+        background-color: #04071C;
+        color: #f8fafc;
+    }
+
+    .edit-card {
+        background-color: #050A2E;
+        border: 2px solid #E3A649;
+        border-radius: 18px;
+    }
+
+    .form-control-dark,
+    .form-select-dark {
+        background-color: #04071C;
+        color: #ffffff;
+        border: 1px solid rgba(227, 166, 73, 0.45);
+        border-radius: 10px;
+        padding: 10px 14px;
+    }
+
+        .form-control-dark:focus,
+        .form-select-dark:focus {
+            background-color: #04071C;
+            color: #ffffff;
+            border-color: #E3A649;
+            box-shadow: 0 0 0 0.2rem rgba(227, 166, 73, 0.25);
+        }
+
+        .form-control-dark::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+        }

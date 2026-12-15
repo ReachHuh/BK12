@@ -1,0 +1,204 @@
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Transaction Tracking";
+
+    string currentRange = (ViewBag.Range as string) ?? "monthly";
+    decimal totalRevenue = ViewBag.TotalRevenue is decimal rev ? rev : 0m;
+    int totalTickets = ViewBag.TotalTickets is int tix ? tix : 0;
+    int paidCount = ViewBag.PaidCount is int pc ? pc : 0;
+    int refundedCount = ViewBag.RefundedCount is int rc ? rc : 0;
+
+    var transactions = ViewBag.Transactions as IEnumerable<Dictionary<string, object?>>
+        ?? Enumerable.Empty<Dictionary<string, object?>>();
+
+    string initialJson = JsonSerializer.Serialize(new
+    {
+        range = currentRange,
+        totalRevenue,
+        totalTickets,
+        paidCount,
+        refundedCount,
+        transactions
+    });
+}
+
+<link rel="stylesheet" href="~/css/ticket-transactions.css" asp-append-version="true" />
+
+<div class="tx-page" data-endpoint-url="@Url.Action("Transaction", "Ticket")">
+    <div class="tx-container">
+
+        <!-- Header -->
+        <header class="tx-header">
+            <div>
+                <div class="tx-eyebrow">Ticket Operations / Finance</div>
+                <h2 class="tx-title">Transaction Tracking</h2>
+                <p class="tx-subtitle">
+                    Monitor paid and refunded ticket transactions.
+                </p>
+            </div>
+
+            <div class="tx-filter" id="rangeFilterGroup" role="group" aria-label="Time range filter">
+                <button type="button" data-range="weekly"
+                        class="@(currentRange == "weekly" ? "active" : "")"
+                        aria-pressed="@(currentRange == "weekly" ? "true" : "false")">
+                    Weekly
+                </button>
+
+                <button type="button" data-range="monthly"
+                        class="@(currentRange == "monthly" ? "active" : "")"
+                        aria-pressed="@(currentRange == "monthly" ? "true" : "false")">
+                    Monthly
+                </button>
+
+                <button type="button" data-range="yearly"
+                        class="@(currentRange == "yearly" ? "active" : "")"
+                        aria-pressed="@(currentRange == "yearly" ? "true" : "false")">
+                    Yearly
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI Cards -->
+        <section class="tx-kpi-grid">
+
+            <div class="tx-panel tx-kpi" style="--kpi-color: #E3A649;">
+                <div class="tx-kpi-label">
+                    <span class="tx-kpi-indicator"></span>
+                    Total Revenue
+                </div>
+
+                <div class="tx-kpi-value" id="kpiTotalRevenue">
+                    $@totalRevenue.ToString("N2")
+                </div>
+
+                <div class="tx-kpi-description">
+                    Revenue from paid transactions
+                </div>
+            </div>
+
+            <div class="tx-panel tx-kpi" style="--kpi-color: #56B4F2;">
+                <div class="tx-kpi-label">
+                    <span class="tx-kpi-indicator"></span>
+                    Total Tickets
+                </div>
+
+                <div class="tx-kpi-value" id="kpiTotalTickets">
+                    @totalTickets
+                </div>
+
+                <div class="tx-kpi-description">
+                    Tickets across paid and refunded orders
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Chart and Transactions -->
+        <section class="tx-content-grid">
+
+            <!-- Pie Chart -->
+            <div class="tx-panel tx-chart-panel">
+
+                <div>
+                    <h5 class="tx-panel-heading">Transaction Status</h5>
+                    <p class="tx-panel-description">
+                        Paid vs Refunded transactions
+                    </p>
+                </div>
+
+                <div class="tx-chart-area">
+                    <svg id="statusPieChart"
+                         viewBox="0 0 210 210"
+                         role="img"
+                         aria-label="Paid versus refunded transactions">
+                    </svg>
+                </div>
+
+                <div class="tx-chart-legend">
+
+                    <div class="tx-legend-item">
+                        <div class="tx-legend-label">
+                            <span class="tx-legend-dot" style="background: #28C58A;"></span>
+                            Paid
+                        </div>
+                        <span class="tx-legend-value" id="paidCountText">
+                            @paidCount
+                        </span>
+                    </div>
+
+                    <div class="tx-legend-item">
+                        <div class="tx-legend-label">
+                            <span class="tx-legend-dot" style="background: #F06472;"></span>
+                            Refunded
+                        </div>
+                        <span class="tx-legend-value" id="refundedCountText">
+                            @refundedCount
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Transaction Table -->
+            <div class="tx-panel tx-table-panel">
+
+                <div class="tx-table-header">
+                    <div>
+                        <h5 class="tx-panel-heading">Transactions</h5>
+                        <p class="tx-panel-description">
+                            Transaction history for the selected period
+                        </p>
+                    </div>
+
+                    <span class="tx-readonly">READ ONLY</span>
+                </div>
+
+                <div class="tx-table-wrapper">
+                    <table class="tx-table">
+                        <thead>
+                            <tr>
+                                <th>Receipt ID</th>
+                                <th>Paid By</th>
+                                <th>Status</th>
+                                <th>Tickets</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="txTableBody">
+                            @foreach (var row in transactions)
+                            {
+                                var st = row["status"]?.ToString() ?? "";
+                                var badge = st == "Paid"
+                                    ? "tx-status-paid"
+                                    : "tx-status-refunded";
+
+                                <tr>
+                                    <td class="tx-receipt">@row["receiptId"]</td>
+                                    <td>@row["customer"]</td>
+                                    <td>
+                                        <span class="tx-status @badge">@st</span>
+                                    </td>
+                                    <td>@row["tickets"]</td>
+                                    <td class="tx-amount">
+                                        $@(Convert.ToDecimal(row["amount"] ?? 0m).ToString("N2"))
+                                    </td>
+                                    <td class="tx-muted">@row["date"]</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+    </div>
+</div>
+
+<script id="transactionInitialData" type="application/json">@Html.Raw(initialJson)</script>
+
+@section Scripts {
+    <script src="~/js/ticket-transactions.js" asp-append-version="true"></script>
+}

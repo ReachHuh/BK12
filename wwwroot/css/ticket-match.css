@@ -1,0 +1,86 @@
+.match-hero-banner {
+        background-image: linear-gradient(135deg, rgba(4, 7, 28, 0.88), rgba(4, 7, 28, 0.98)), var(--stadium-bg);
+    }
+
+    .price-calc-box {
+        background: rgba(5, 10, 46, 0.9);
+        border: 1px solid rgba(227, 166, 73, 0.45);
+        border-radius: 16px;
+        padding: 16px 20px;
+    }
+
+    .khqr-inline-panel {
+        max-width: 340px;
+        margin: 0 auto;
+    }
+
+    .khqr-card {
+        --khqr-red: #E1232E;
+        width: 100%;
+        overflow: hidden;
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, .4);
+        color: #000;
+        font-family: "Nunito Sans", Arial, sans-serif;
+    }
+
+    .khqr-card__header {
+        position: relative;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--khqr-red);
+    }
+
+        .khqr-card__header::after {
+            content: '';
+            position: absolute;
+            top: calc(100% - 2px);
+            right: -1px;
+            width: calc(9% + 1px);
+            aspect-ratio: 1;
+            background: var(--khqr-red);
+            clip-path: polygon(0 0, 100% 0, 100% 100%);
+        }
+
+    .khqr-card__logo {
+        display: block;
+        width: 42%;
+        max-width: 112px;
+        height: auto;
+        object-fit: contain;
+    }
+
+    .khqr-card__body {
+        padding: 18px 24px 20px;
+    }
+
+    .khqr-card__qr-wrap {
+        position: relative;
+        width: 205px;
+        height: 205px;
+        margin: 0 auto;
+        display: grid;
+        place-items: center;
+    }
+
+    .khqr-card__dollar {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 3.5px solid #fff;
+        background: #000;
+        color: #fff;
+        font-size: 0.95rem;
+        font-weight: 700;
+        line-height: 1;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+    }

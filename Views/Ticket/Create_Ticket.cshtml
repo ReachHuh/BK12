@@ -1,0 +1,141 @@
+@model _bk12.Models.CreateTicketViewModel
+@{
+    ViewData["Title"] = "Create & Manage Tickets";
+}
+
+<link rel="stylesheet" href="~/css/ticket.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/admin-create-ticket.css" asp-append-version="true" />
+
+<main id="createTicketApp" class="container create-ticket-page py-4"
+      data-list-url="@Url.Action("GetCreateTicketTransactionsJson", "Ticket")">
+    @Html.AntiForgeryToken()
+
+    <header class="create-ticket-heading">
+        <div>
+            <span class="create-ticket-eyebrow"><i class="bi bi-ticket-perforated-fill me-2" aria-hidden="true"></i>Ticket operations</span>
+            <h1>Ticket desk</h1>
+            <p>Review paid sales, recover missing tickets, and resolve sales linked to inactive matches.</p>
+        </div>
+        <button type="button" class="btn create-ticket-refresh" id="refreshTicketSalesBtn">
+            <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh sales
+        </button>
+    </header>
+
+    <section class="create-ticket-metrics" aria-label="Sales overview">
+        <article class="ticket-metric-card">
+            <span class="ticket-metric-icon"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+            <div><span class="ticket-metric-label">Sales records</span><strong id="ticketMetricSales">—</strong></div>
+        </article>
+        <article class="ticket-metric-card">
+            <span class="ticket-metric-icon ticket-metric-icon-green"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+            <div><span class="ticket-metric-label">Paid</span><strong id="ticketMetricPaid">—</strong></div>
+        </article>
+        <article class="ticket-metric-card">
+            <span class="ticket-metric-icon ticket-metric-icon-blue"><i class="bi bi-qr-code" aria-hidden="true"></i></span>
+            <div><span class="ticket-metric-label">Tickets issued</span><strong id="ticketMetricIssued">—</strong></div>
+        </article>
+        <article class="ticket-metric-card">
+            <span class="ticket-metric-icon ticket-metric-icon-red"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></span>
+            <div><span class="ticket-metric-label">Refunded</span><strong id="ticketMetricRefunded">—</strong></div>
+        </article>
+    </section>
+
+    <section class="ticket-recovery-grid" aria-label="Ticket recovery actions">
+        <article class="ticket-workflow-card ticket-workflow-primary">
+            <div class="ticket-workflow-top">
+                <span class="ticket-workflow-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <span class="ticket-workflow-step">01 <span>Bakong payment</span></span>
+            </div>
+            <h2>Find a payment reference</h2>
+            <p>Search the Bakong external reference. Review the matched sale before assigning a receipt and ticket.</p>
+            <div class="input-group ticket-input-group">
+                <input type="text" id="externalRefSearchInput" class="form-control" placeholder="Paste externalRef" autocomplete="off" aria-label="Bakong external reference" />
+                <button type="button" id="btnSearchExternalRef" class="btn btn-ticket-primary"><i class="bi bi-search me-1" aria-hidden="true"></i>Find sale</button>
+            </div>
+            <div id="externalRefPreviewCard" class="ticket-match-preview d-none" aria-live="polite">
+                <div class="ticket-match-preview-heading">
+                    <div><span class="ticket-metric-label">Matched sale</span><div id="previewSummaryText" class="ticket-match-summary"></div></div>
+                    <span id="previewTicketBadge" class="badge"></span>
+                </div>
+                <div class="d-flex gap-2 flex-wrap mt-3">
+                    <button type="button" id="btnConfirmAssignRef" class="btn btn-success btn-sm"><i class="bi bi-ticket-perforated me-1" aria-hidden="true"></i>Assign ticket</button>
+                    <button type="button" id="btnCancelAssignRef" class="btn btn-outline-light btn-sm">Dismiss</button>
+                </div>
+            </div>
+        </article>
+
+        <article class="ticket-workflow-card">
+            <div class="ticket-workflow-top">
+                <span class="ticket-workflow-icon ticket-workflow-icon-blue"><i class="bi bi-receipt-cutoff" aria-hidden="true"></i></span>
+                <span class="ticket-workflow-step">02 <span>Missing ticket</span></span>
+            </div>
+            <h2>Issue from a receipt</h2>
+            <p>Use a paid receipt to create the missing ticket. Existing tickets are checked before anything is issued.</p>
+            <label class="form-label ticket-field-label" for="receiptIdTicketInput">Receipt ID</label>
+            <div class="input-group ticket-input-group">
+                <input type="text" id="receiptIdTicketInput" class="form-control" placeholder="e.g. RCP-20261214-123" autocomplete="off" />
+                <button type="button" id="btnCreateTicketByReceipt" class="btn btn-ticket-secondary">Issue ticket</button>
+            </div>
+            <div class="ticket-workflow-note"><i class="bi bi-shield-check me-1" aria-hidden="true"></i>Duplicate ticket creation is prevented.</div>
+        </article>
+    </section>
+
+    <section class="ticket-sales-panel" aria-labelledby="ticketSalesTitle">
+        <div class="ticket-sales-heading">
+            <div>
+                <span class="create-ticket-eyebrow">Sales ledger</span>
+                <h2 id="ticketSalesTitle">Recent transactions</h2>
+                <p>Search by receipt, customer, sale or match. Refund controls appear for inactive matches.</p>
+            </div>
+            <label class="ticket-page-size-label">Rows
+                <select id="ticketPageSize" class="form-select form-select-sm" aria-label="Rows per page">
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="ticket-sales-toolbar">
+            <div class="ticket-search-box">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" id="ticketSalesSearch" placeholder="Search sales, receipts, customers..." autocomplete="off" aria-label="Search transactions" />
+                <kbd>/</kbd>
+            </div>
+            <label class="visually-hidden" for="ticketStatusFilter">Filter transaction status</label>
+            <select id="ticketStatusFilter" class="form-select ticket-status-filter">
+                <option value="all">All sales</option>
+                <option value="paid">Paid</option>
+                <option value="refunded">Refunded</option>
+                <option value="inactive">Inactive matches</option>
+            </select>
+        </div>
+
+        <div class="table-responsive ticket-sales-table-wrap">
+            <table class="table table-dark table-hover align-middle mb-0 ticket-sales-table" id="createTicketTxTable">
+                <thead>
+                    <tr><th>Sale / receipt</th><th>Customer</th><th>Match</th><th>Status</th><th>Tickets</th><th>Amount</th><th class="text-end">Action</th></tr>
+                </thead>
+                <tbody id="createTicketTxBody">
+                    <tr><td colspan="7" class="ticket-table-message"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading sales…</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <footer class="ticket-sales-footer">
+            <span id="ticketSalesCount" class="ticket-sales-count" aria-live="polite">Loading transactions</span>
+            <nav id="ticketSalesPagination" class="ticket-sales-pagination" aria-label="Sales pages"></nav>
+        </footer>
+    </section>
+</main>
+
+<div id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+@section Scripts {
+    <script src="~/js/create-ticket.js"
+            data-list-url="@Url.Action("GetCreateTicketTransactionsJson", "Ticket")"
+            data-refund-inactive-url="@Url.Action("RefundInactiveMatchSalesJson", "Ticket")"
+            data-receipt-ticket-url="@Url.Action("CreateTicketByReceiptJson", "Ticket")"
+            data-lookup-ref-url="@Url.Action("LookupExternalRefSaleJson", "Ticket")"
+            data-assign-ref-url="@Url.Action("AssignTicketFromExternalRefJson", "Ticket")" asp-append-version="true"></script>
+}

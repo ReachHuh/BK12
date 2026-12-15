@@ -1,4 +1,4 @@
-﻿@using System.Data
+@using System.Data
 @{
     ViewData["Title"] = "Edit Match";
 
@@ -15,39 +15,7 @@
     var stadiumsTable = ViewBag.StadiumsTable as DataTable;
 }
 
-<style>
-    body {
-        background-color: #04071C;
-        color: #f8fafc;
-    }
-
-    .edit-card {
-        background-color: #050A2E;
-        border: 2px solid #E3A649;
-        border-radius: 18px;
-    }
-
-    .form-control-dark,
-    .form-select-dark {
-        background-color: #04071C;
-        color: #ffffff;
-        border: 1px solid rgba(227, 166, 73, 0.45);
-        border-radius: 10px;
-        padding: 10px 14px;
-    }
-
-        .form-control-dark:focus,
-        .form-select-dark:focus {
-            background-color: #04071C;
-            color: #ffffff;
-            border-color: #E3A649;
-            box-shadow: 0 0 0 0.2rem rgba(227, 166, 73, 0.25);
-        }
-
-        .form-control-dark::-webkit-calendar-picker-indicator {
-            filter: invert(1);
-        }
-</style>
+<link rel="stylesheet" href="~/css/admin-match-edit.css" asp-append-version="true" />
 
 <div class="container my-5" style="max-width: 820px;">
     <div class="edit-card shadow-lg p-4 p-md-5">
@@ -72,7 +40,7 @@
             </div>
 
             <div class="d-flex align-items-center gap-2">
-                <form asp-controller="Admin" asp-action="ToggleMatchStatus" method="post" class="d-inline">
+                <form asp-controller="Admin" asp-action="ToggleMatchStatus" method="post" class="d-inline" data-ajax-form>
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@matchId" />
                     <input type="hidden" name="returnTo" value="edit" />
@@ -106,7 +74,7 @@
             </div>
         }
 
-        <form asp-controller="Admin" asp-action="MatchEdit" method="post" id="matchEditForm">
+        <form asp-controller="Admin" asp-action="MatchEdit" method="post" id="matchEditForm" data-ajax-form>
             @Html.AntiForgeryToken()
             <input type="hidden" name="Match_ID" value="@matchId" />
             <input type="hidden" name="User_ID" value="@userId" />
@@ -204,19 +172,5 @@
 </div>
 
 @section Scripts {
-    <script>
-        document.getElementById('matchEditForm').addEventListener('submit', function  (e) {
-            const home = document.getElementById('Home_Club').value;
-            const away = document.getElementById('Away_Club').value;
-            const errEl = document.getElementById('clientValidationError');
-
-            if (home && away && home === away) {
-                e.preventDefault();
-                errEl.innerText = 'Home club and Away club cannot be the same.';
-                errEl.classList.remove('d-none');
-            } else {
-                errEl.classList.add('d-none');
-            }
-        });
-    </script>
+    <script src="~/js/admin-match-edit.js" asp-append-version="true"></script>
 }

@@ -1,0 +1,43 @@
+@{
+    ViewData["Title"] = "Terms of Service";
+}
+
+<link rel="stylesheet" href="~/css/home-terms.css" asp-append-version="true" />
+
+<div class="terms-page">
+    <header class="terms-hero">
+        <span class="terms-kicker">BK12 · TICKETING GUIDELINES</span>
+        <h1>Terms of Service</h1>
+        <p>Guidelines for BK12 accounts, ticket purchases, and customer support.</p>
+    </header>
+
+    <main class="terms-content">
+        <section>
+            <h2>1. Use a customer account to buy tickets</h2>
+            <p>You must sign in to a BK12 customer account with the User role before buying tickets. You can browse match information without signing in, but checkout is available only to signed-in customers.</p>
+            <p>Keep your account credentials private and make sure your account details are accurate. Purchases and tickets are associated with the account used at checkout.</p>
+        </section>
+
+        <section>
+            <h2>2. Ticket orders and payment</h2>
+            <p>Review the match, seating zone, ticket quantity, and total before generating a payment QR code. A ticket is confirmed only after BK12 verifies the payment successfully.</p>
+            <p>Keep your payment receipt and transaction reference. Do not share ticket QR codes publicly because another person may use them for entry.</p>
+        </section>
+
+        <section>
+            <h2>3. Customer support and proof of purchase</h2>
+            <p>For help with a ticket purchase or payment, contact support with either your receipt or a valid transaction reference. BK12 needs one of these to locate and verify the transaction before it can provide purchase-specific support.</p>
+            <a asp-controller="Home" asp-action="Contact" class="terms-contact">Contact support <span aria-hidden="true">↗</span></a>
+        </section>
+
+        <section>
+            <h2>4. Account access and role permissions</h2>
+            <p>BK12 shows features according to your account role. Use only pages and tools available to your role. Attempts to open restricted pages will not display their content.</p>
+        </section>
+
+        <section>
+            <h2>5. Agreement at checkout</h2>
+            <p>When you select the agreement box before generating a ticket payment QR code, you confirm that you have read and accepted these ticketing terms.</p>
+        </section>
+    </main>
+</div>

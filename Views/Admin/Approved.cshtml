@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Approved Managed Entities";
     string currentTab = ViewBag.CurrentTab as string ?? "clubs";
     var clubs = ViewBag.Clubs as IEnumerable<_bk12.Data.Club>;
@@ -6,52 +6,14 @@
     var matchTable = ViewBag.MatchTable as System.Data.DataTable;
 }
 
-<style>
-    body {
-        background-color: #04071C;
-        color: #f8fafc;
-    }
+<div class="container my-5" id="approvedPageApp"
+     data-initial-tab="@currentTab"
+     data-match-url="@Url.Action("GetMatchJson", "AdminMatch")"
+     data-edit-match-url="@Url.Action("MatchEdit", "AdminMatch")">
+    @Html.AntiForgeryToken()
 
-    .nav-tabs-custom {
-        border-bottom: 2px solid #334155;
-    }
-
-        .nav-tabs-custom .nav-link {
-            color: #94a3b8;
-            font-weight: 600;
-            border: none;
-            border-bottom: 3px solid transparent;
-            padding: 10px 20px;
-            background: transparent;
-            transition: all 0.2s ease;
-        }
-
-            .nav-tabs-custom .nav-link:hover {
-                color: #e2e8f0;
-                border-color: #475569;
-            }
-
-            .nav-tabs-custom .nav-link.active {
-                color: #E3A649;
-                border-bottom-color: #E3A649;
-                background: transparent;
-            }
-
-    .custom-table tbody tr:hover {
-        background-color: #081278 !important;
-        transition: background-color 0.2s ease-in-out;
-    }
-
-    .custom-table td {
-        vertical-align: middle;
-        background-color: transparent !important;
-    }
-</style>
-
-<div class="container my-5">
     <div class="card shadow-lg border-2 rounded-4 p-4" style="background-color: #050A2E; border-color: #E3A649 !important; color: #ffffff;">
 
-        <!-- Header Section -->
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h2 class="fw-bold mb-1" style="color: #E3A649;">Approved Entities</h2>
@@ -62,36 +24,28 @@
             </a>
         </div>
 
-        <!-- Navigation Tabs -->
         <ul class="nav nav-tabs nav-tabs-custom mb-4" id="approvedTabs" role="tablist">
             <li class="nav-item" role="presentation">
-                <a class="nav-link @(currentTab == "clubs" ? "active" : "")"
-                   asp-action="Approved"
-                   asp-route-tab="clubs">
+                <button type="button" class="nav-link @(currentTab == "clubs" ? "active" : "")" data-tab="clubs">
                     <i class="bi bi-shield-shaded me-2"></i>Approved Clubs
-                </a>
+                </button>
             </li>
             <li class="nav-item" role="presentation">
-                <a class="nav-link @(currentTab == "stadiums" ? "active" : "")"
-                   asp-action="Approved"
-                   asp-route-tab="stadiums">
+                <button type="button" class="nav-link @(currentTab == "stadiums" ? "active" : "")" data-tab="stadiums">
                     <i class="bi bi-building me-2"></i>Approved Stadiums
-                </a>
+                </button>
             </li>
             <li class="nav-item" role="presentation">
-                <a class="nav-link @(currentTab == "matches" ? "active" : "")"
-                   asp-action="Approved"
-                   asp-route-tab="matches">
+                <button type="button" class="nav-link @(currentTab == "matches" ? "active" : "")" data-tab="matches">
                     <i class="bi bi-calendar-event me-2"></i>Approved Matches
-                </a>
+                </button>
             </li>
         </ul>
 
-        @if (currentTab == "clubs")
-        {
-            <!-- CLUBS TAB CONTENT -->
+        <!-- CLUBS TAB CONTENT -->
+        <div class="approved-tab-panel @(currentTab == "clubs" ? "" : "d-none")" data-panel="clubs">
             <div class="table-responsive">
-                <table class="table align-middle text-white mb-0 custom-table">
+                <table class="table align-middle text-white mb-0 custom-table" data-admin-pagination>
                     <thead>
                         <tr class="text-uppercase small" style="border-bottom: 2px solid #E3A649; color: #E3A649;">
                             <th scope="col" style="width: 70px;">Logo</th>
@@ -164,12 +118,12 @@
                     </tbody>
                 </table>
             </div>
-        }
-        else if (currentTab == "stadiums")
-        {
-            <!-- STADIUMS TAB CONTENT -->
+        </div>
+
+        <!-- STADIUMS TAB CONTENT -->
+        <div class="approved-tab-panel @(currentTab == "stadiums" ? "" : "d-none")" data-panel="stadiums">
             <div class="table-responsive">
-                <table class="table align-middle text-white mb-0 custom-table">
+                <table class="table align-middle text-white mb-0 custom-table" data-admin-pagination>
                     <thead>
                         <tr class="text-uppercase small" style="border-bottom: 2px solid #E3A649; color: #E3A649;">
                             <th scope="col" style="width: 70px;">Image</th>
@@ -190,9 +144,9 @@
                                 int capacity = row["Capacity"] != DBNull.Value ? Convert.ToInt32(row["Capacity"]) : 0;
                                 int zoneA = row["ZoneA"] != DBNull.Value ? Convert.ToInt32(row["ZoneA"]) : 0;
                                 int zoneB = row["ZoneB"] != DBNull.Value ? Convert.ToInt32(row["ZoneB"]) : 0;
-                                string imgUrl = row["Stadium_IMG"] != DBNull.Value ? row["Stadium_IMG"].ToString() : "/images/default-stadium.png";
+                                string imgUrl = row["Stadium_IMG"] != DBNull.Value ? row["Stadium_IMG"].ToString()! : "/images/default-stadium.png";
                                 int stadiumId = row["Stadium_ID"] != DBNull.Value ? Convert.ToInt32(row["Stadium_ID"]) : 0;
-                                string stadiumName = row["Stadium_Name"] != DBNull.Value ? row["Stadium_Name"].ToString() : "Unknown";
+                                string stadiumName = row["Stadium_Name"] != DBNull.Value ? row["Stadium_Name"].ToString()! : "Unknown";
 
                                 <tr style="border-bottom: 1px solid rgba(227, 166, 73, 0.15);">
                                     <td>
@@ -200,8 +154,7 @@
                                             <img src="@imgUrl"
                                                  alt="@stadiumName Image"
                                                  class="img-fluid rounded"
-                                                 style="max-height: 40px; object-fit: cover;"
-                                                 onerror="this.src='/images/default-stadium.png';" />
+                                                 style="max-height: 40px; object-fit: cover;" />
                                         </div>
                                     </td>
                                     <td>
@@ -254,12 +207,12 @@
                     </tbody>
                 </table>
             </div>
-        }
-        else if (currentTab == "matches")
-        {
-            <!-- MATCHES TAB CONTENT -->
+        </div>
+
+        <!-- MATCHES TAB CONTENT -->
+        <div class="approved-tab-panel @(currentTab == "matches" ? "" : "d-none")" data-panel="matches">
             <div class="table-responsive">
-                <table class="table align-middle text-white mb-0 custom-table">
+                <table class="table align-middle text-white mb-0 custom-table" data-admin-pagination>
                     <thead>
                         <tr class="text-uppercase small" style="border-bottom: 2px solid #E3A649; color: #E3A649;">
                             <th scope="col">Match ID</th>
@@ -277,11 +230,11 @@
                             @foreach (System.Data.DataRow row in matchTable.Rows)
                             {
                                 int matchId = row["Match_ID"] != DBNull.Value ? Convert.ToInt32(row["Match_ID"]) : 0;
-                                string homeClub = row["Home_Club"] != DBNull.Value ? row["Home_Club"].ToString() : "-";
-                                string awayClub = row["Away_Club"] != DBNull.Value ? row["Away_Club"].ToString() : "-";
-                                string stadium = row["Stadium_ID"] != DBNull.Value ? row["Stadium_ID"].ToString() : "-";
+                                string homeClub = row["Home_Club"] != DBNull.Value ? row["Home_Club"].ToString()! : "-";
+                                string awayClub = row["Away_Club"] != DBNull.Value ? row["Away_Club"].ToString()! : "-";
+                                string stadium = row["Stadium_ID"] != DBNull.Value ? row["Stadium_ID"].ToString()! : "-";
                                 DateTime? schedule = row["Schedule"] != DBNull.Value ? Convert.ToDateTime(row["Schedule"]) : (DateTime?)null;
-                                string status = row.Table.Columns.Contains("Status") && row["Status"] != DBNull.Value ? row["Status"].ToString() : "Upcoming";
+                                string status = row.Table.Columns.Contains("Status") && row["Status"] != DBNull.Value ? row["Status"].ToString()! : "Upcoming";
 
                                 <tr style="border-bottom: 1px solid rgba(227, 166, 73, 0.15);">
                                     <td>
@@ -309,8 +262,8 @@
                                     </td>
                                     <td class="text-center">
                                         <button type="button"
-                                                onclick="showMatchDetails(@matchId)"
-                                                class="btn btn-sm rounded-circle p-2 d-inline-flex align-items-center justify-content-center shadow-sm text-decoration-none"
+                                                class="btn btn-sm rounded-circle p-2 d-inline-flex align-items-center justify-content-center shadow-sm text-decoration-none match-details-btn"
+                                                data-match-id="@matchId"
                                                 style="width: 36px; height: 36px; background-color: #E3A649; border: none;"
                                                 title="View Match Details">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#04071C" viewBox="0 0 16 16">
@@ -333,129 +286,93 @@
                     </tbody>
                 </table>
             </div>
+        </div>
+    </div>
+</div>
 
-            <!-- Match Details Modal -->
-            <div class="modal fade" id="matchDetailsModal" tabindex="-1" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg">
-                    <div class="modal-content text-white" style="background-color: #050A2E; border: 2px solid #E3A649; border-radius: 16px;">
-                        <div class="modal-header border-bottom border-secondary">
-                            <h3 class="modal-title fw-bold" style="color: #E3A649;">Match Approved</h3>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+<!-- Match Details Modal -->
+<div class="modal fade" id="matchDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content text-white" style="background-color: #050A2E; border: 2px solid #E3A649; border-radius: 16px;">
+            <div class="modal-header border-bottom border-secondary">
+                <h3 class="modal-title fw-bold" style="color: #E3A649;">Match Approved</h3>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <p class="text-white-50 mb-1 small uppercase">Requested By</p>
+                        <h6 id="modalUser" class="fw-bold text-white">-</h6>
+                    </div>
+                    <div class="col-md-3">
+                        <p class="text-white-50 mb-1 small uppercase">Date</p>
+                        <div class="p-2 rounded border border-warning text-center text-warning fw-bold" id="modalDate">-</div>
+                    </div>
+                    <div class="col-md-3">
+                        <p class="text-white-50 mb-1 small uppercase">Time</p>
+                        <div class="p-2 rounded border border-warning text-center text-warning fw-bold" id="modalTime">-</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <p class="text-white-50 mb-1 small uppercase">Approved By (Admin)</p>
+                        <span id="modalApprovedBy" class="text-warning fw-bold">-</span>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-white-50 mb-1 small uppercase">Status</p>
+                        <div class="p-2 rounded border border-warning text-center text-warning fw-bold" id="modalStatus">-</div>
+                    </div>
+
+                    <div class="col-md-6 mt-3">
+                        <p class="text-white-50 mb-1 small uppercase">Home</p>
+                        <div class="p-3 rounded border border-warning d-flex align-items-center gap-3" style="background-color: #04071C;">
+                            <img id="modalHomeLogo" src="/images/default-club.png" alt="Home" style="width: 36px; height: 36px; object-fit: contain;" />
+                            <span id="modalHomeClub" class="fw-bold text-white">-</span>
                         </div>
-                        <div class="modal-body p-4">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <p class="text-white-50 mb-1 small uppercase">Requested By</p>
-                                    <h6 id="modalUser" class="fw-bold text-white">-</h6>
-                                </div>
-                                <div class="col-md-3">
-                                    <p class="text-white-50 mb-1 small uppercase">Date</p>
-                                    <div class="p-2 rounded border border-warning text-center text-warning fw-bold" id="modalDate">-</div>
-                                </div>
-                                <div class="col-md-3">
-                                    <p class="text-white-50 mb-1 small uppercase">Time</p>
-                                    <div class="p-2 rounded border border-warning text-center text-warning fw-bold" id="modalTime">-</div>
-                                </div>
+                    </div>
+                    <div class="col-md-6 mt-3">
+                        <p class="text-white-50 mb-1 small uppercase">Away</p>
+                        <div class="p-3 rounded border border-warning d-flex align-items-center gap-3" style="background-color: #04071C;">
+                            <img id="modalAwayLogo" src="/images/default-club.png" alt="Away" style="width: 36px; height: 36px; object-fit: contain;" />
+                            <span id="modalAwayClub" class="fw-bold text-white">-</span>
+                        </div>
+                    </div>
 
-                                <div class="col-md-6">
-                                    <p class="text-white-50 mb-1 small uppercase">Approved By (Admin)</p>
-                                    <span id="modalApprovedBy" class="text-warning fw-bold">-</span>
-                                </div>
-                                <div class="col-md-6">
-                                    <p class="text-white-50 mb-1 small uppercase">Status</p>
-                                    <div class="p-2 rounded border border-warning text-center text-warning fw-bold" id="modalStatus">-</div>
-                                </div>
-
-                                <div class="col-md-6 mt-3">
-                                    <p class="text-white-50 mb-1 small uppercase">Home</p>
-                                    <div class="p-3 rounded border border-warning d-flex align-items-center gap-3" style="background-color: #04071C;">
-                                        <img id="modalHomeLogo" src="/images/default-club.png" alt="Home" style="width: 36px; height: 36px; object-fit: contain;" />
-                                        <span id="modalHomeClub" class="fw-bold text-white">-</span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6 mt-3">
-                                    <p class="text-white-50 mb-1 small uppercase">Away</p>
-                                    <div class="p-3 rounded border border-warning d-flex align-items-center gap-3" style="background-color: #04071C;">
-                                        <img id="modalAwayLogo" src="/images/default-club.png" alt="Away" style="width: 36px; height: 36px; object-fit: contain;" />
-                                        <span id="modalAwayClub" class="fw-bold text-white">-</span>
-                                    </div>
-                                </div>
-
-                                <div class="col-12 mt-3">
-                                    <div class="p-3 rounded border border-warning d-flex align-items-center gap-3" style="background-color: #04071C;">
-                                        <img id="modalStadiumImg" src="/images/default-stadium.png" alt="Stadium" class="rounded" style="width: 80px; height: 50px; object-fit: cover;" />
-                                        <div>
-                                            <h5 id="modalStadium" class="fw-bold text-white mb-1">-</h5>
-                                            <small id="modalStadiumLocation" class="text-white-50">-</small>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-12 mt-3">
-                                    <p class="text-white-50 mb-1 small uppercase">Note</p>
-                                    <div class="p-3 rounded border border-secondary text-white-50" style="background-color: #04071C;" id="modalNote">
-                                        No notes
-                                    </div>
-                                </div>
-
-                                <div id="editMatchLinkWrapper" class="col-12 mt-3 d-none text-end">
-                                    <a id="btnEditMatchPage"
-                                       href="#"
-                                       class="btn btn-warning fw-bold text-dark px-4 rounded-pill">
-                                        <i class="bi bi-pencil-square me-1"></i> Edit Match Info
-                                    </a>
-                                </div>
+                    <div class="col-12 mt-3">
+                        <div class="p-3 rounded border border-warning d-flex align-items-center gap-3" style="background-color: #04071C;">
+                            <img id="modalStadiumImg" src="/images/default-stadium.png" alt="Stadium" class="rounded" style="width: 80px; height: 50px; object-fit: cover;" />
+                            <div>
+                                <h5 id="modalStadium" class="fw-bold text-white mb-1">-</h5>
+                                <small id="modalStadiumLocation" class="text-white-50">-</small>
                             </div>
                         </div>
                     </div>
+
+                    <div class="col-12 mt-3">
+                        <p class="text-white-50 mb-1 small uppercase">Note</p>
+                        <div class="p-3 rounded border border-secondary text-white-50" style="background-color: #04071C;" id="modalNote">
+                            No notes
+                        </div>
+                    </div>
+
+                    <div id="editMatchLinkWrapper" class="col-12 mt-3 d-none text-end">
+                        <a id="btnEditMatchPage"
+                           href="#"
+                           class="btn btn-warning fw-bold text-dark px-4 rounded-pill">
+                            <i class="bi bi-pencil-square me-1"></i> Edit Match Info
+                        </a>
+                    </div>
                 </div>
             </div>
-
-            <script>
-                        function showMatchDetails(matchId) {
-                            fetch('/Admin/GetMatchJson?id=' + matchId)
-                                .then(response => response.json())
-                                .then(data => {
-                                    if (data.success) {
-                                        document.getElementById('modalUser').innerText = data.requestedBy;
-                                        document.getElementById('modalApprovedBy').innerText = data.approvedBy;
-                                        document.getElementById('modalDate').innerText = data.dateStr;
-                                        document.getElementById('modalTime').innerText = data.timeStr;
-                                        document.getElementById('modalStatus').innerText = data.status;
-
-                                        document.getElementById('modalHomeClub').innerText = data.homeClubName;
-                                        document.getElementById('modalHomeLogo').src = data.homeClubLogo;
-
-                                        document.getElementById('modalAwayClub').innerText = data.awayClubName;
-                                        document.getElementById('modalAwayLogo').src = data.awayClubLogo;
-
-                                        document.getElementById('modalStadium').innerText = data.stadiumName;
-                                        document.getElementById('modalStadiumLocation').innerText = data.stadiumLocation;
-                                        document.getElementById('modalStadiumImg').src = data.stadiumImg;
-
-                                        document.getElementById('modalNote').innerText = data.note || 'No notes';
-
-                                        const editWrapper = document.getElementById('editMatchLinkWrapper');
-                                        const editLink = document.getElementById('btnEditMatchPage');
-                                        const isUpcoming = (data.status || '').trim().toLowerCase() === 'upcoming';
-
-                                        if (isUpcoming) {
-                                            editLink.href = '/Admin/MatchEdit?id=' + encodeURIComponent(matchId);
-                                            editWrapper.classList.remove('d-none');
-                                        } else {
-                                            editLink.href = '#';
-                                            editWrapper.classList.add('d-none');
-                                        }
-
-                                        var myModal = new bootstrap.Modal(document.getElementById('matchDetailsModal'));
-                                        myModal.show();
-                                    } else {
-                                        alert('Could not load match details.');
-                                    }
-                                })
-                                .catch(err => console.error('Error fetching match details:', err));
-                        }
-            </script>
-        }
+        </div>
     </div>
 </div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-tabs.css"  asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-table-pager.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/admin-table-pager.js" asp-append-version="true"></script>
+    <script src="~/js/approved-page.js" asp-append-version="true"></script>
+}

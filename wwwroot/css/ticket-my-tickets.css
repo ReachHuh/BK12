@@ -1,0 +1,197 @@
+.ticket-card {
+        border-radius: 1rem;
+        background-color: #141009;
+        overflow: hidden;
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+        .ticket-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 .5rem 1.5rem rgba(255, 193, 7, .25);
+        }
+
+        .ticket-card.zone-a {
+            background-color: #141009;
+        }
+
+        .ticket-card.zone-b {
+            background-color: #101c3d;
+        }
+
+            .ticket-card.zone-b:hover {
+                box-shadow: 0 .5rem 1.5rem rgba(61, 123, 255, .35);
+            }
+
+    .ticket-used {
+        opacity: .85;
+    }
+
+    .ticket-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ticket-logo {
+        height: 42px;
+    }
+
+    .ticket-label {
+        color: rgba(255,255,255,.45);
+        font-size: .7rem;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+    }
+
+    .ticket-divider {
+        border: none;
+        border-top: 1px solid rgba(255, 193, 7, .35);
+        opacity: 1;
+        margin: 1rem 0;
+    }
+
+    .ticket-title {
+        color: #fff;
+        font-weight: 600;
+        letter-spacing: .05em;
+    }
+
+        .ticket-title .vs {
+            color: #ffc107;
+            margin: 0 .4rem;
+            font-size: .8em;
+        }
+
+    .ticket-side {
+        width: 160px;
+        flex-shrink: 0;
+        background: linear-gradient(180deg, #ffd54d, #d4a017);
+        color: #1a1a1a;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        padding: 1.25rem .75rem;
+        border-left: 3px dashed rgba(0,0,0,.35);
+    }
+
+        .ticket-side .zone-label {
+            font-size: .65rem;
+            letter-spacing: .25em;
+            text-transform: uppercase;
+            color: rgba(0,0,0,.6);
+        }
+
+        .ticket-side .zone-letter {
+            font-size: 3.5rem;
+            font-weight: 700;
+            font-family: Georgia, serif;
+            line-height: 1;
+        }
+
+        .ticket-side .qr-wrap {
+            background: #fff;
+            padding: .4rem;
+            border-radius: .5rem;
+            line-height: 0;
+        }
+
+            .ticket-side .qr-wrap img {
+                width: 84px;
+                height: 84px;
+            }
+
+        .ticket-side .side-status {
+            font-size: .65rem;
+            letter-spacing: .15em;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: rgba(0,0,0,.7);
+        }
+
+        /* Zone B sidebar */
+        .ticket-side.side-blue {
+            background: linear-gradient(180deg, #3d7bff, #1e40c9);
+            color: #fff;
+            border-left-color: rgba(255,255,255,.4);
+        }
+
+            .ticket-side.side-blue .zone-label,
+            .ticket-side.side-blue .side-status {
+                color: rgba(255,255,255,.75);
+            }
+
+    /* Used tickets */
+    .ticket-used .ticket-side {
+        background: linear-gradient(180deg, #ffd54d, #d4a017);
+    }
+
+        .ticket-used .ticket-side.side-blue {
+            background: linear-gradient(180deg, #3d7bff, #1e40c9);
+        }
+
+    .ticket-meta-grid {
+        display: flex;
+        gap: 2.5rem;
+        flex-wrap: wrap;
+    }
+
+        .ticket-meta-grid .lbl {
+            font-size: .65rem;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,.4);
+            margin-bottom: .15rem;
+        }
+
+        .ticket-meta-grid .val {
+            color: #fff;
+            font-size: .9rem;
+            font-weight: 500;
+        }
+
+    /* Filter dropdown */
+    .ticket-filter {
+        background-color: #141009;
+        color: white;
+        border: 1px solid rgba(255,193,7,.4);
+        border-radius: .6rem;
+        padding: .65rem 1rem;
+        min-width: 180px;
+    }
+
+        .ticket-filter:focus {
+            background-color: #141009;
+            color: white;
+            border-color: #ffc107;
+            box-shadow: 0 0 0 .2rem rgba(255,193,7,.15);
+        }
+
+        .ticket-filter option {
+            background-color: #141009;
+            color: white;
+        }
+
+    .filter-count {
+        color: rgba(255,255,255,.55);
+        font-size: .85rem;
+    }
+
+    @media (max-width: 576px) {
+        .ticket-side {
+            width: 120px;
+        }
+
+            .ticket-side .zone-letter {
+                font-size: 2.5rem;
+            }
+
+            .ticket-side .qr-wrap img {
+                width: 64px;
+                height: 64px;
+            }
+
+        .ticket-meta-grid {
+            gap: 1.25rem;
+        }
+    }

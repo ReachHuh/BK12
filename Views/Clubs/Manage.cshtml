@@ -1,4 +1,4 @@
-﻿@model _bk12.Models.ManageClubViewModel
+@model _bk12.Models.ManageClubViewModel
 
 @{
     ViewData["Title"] = "Manage Club";
@@ -79,7 +79,7 @@
                     <!-- Admin Activate/Deactivate Toggle Button -->
                     @if (isAdmin)
                     {
-                        <form asp-controller="Clubs" asp-action="ToggleStatus" asp-route-id="@Model.OwnedClub.Club_ID" method="post" class="d-inline">
+                        <form asp-controller="Clubs" asp-action="ToggleStatus" asp-route-id="@Model.OwnedClub.Club_ID" method="post" class="d-inline" data-ajax-form>
                             @if (Model.OwnedClub.Inactive)
                             {
                                 <button type="submit" class="btn btn-sm btn-success fw-bold px-3 py-2" title="Activate Club">
@@ -169,7 +169,7 @@
 
                     @if (Model.AvailableClubs.Any())
                     {
-                        <form asp-action="ClaimExistingClub" method="post">
+                        <form asp-action="ClaimExistingClub" method="post" data-ajax-form>
                             <div class="row g-4 align-items-center">
 
                                 <!-- LEFT BOX: Dynamic Logo & Club Info Preview -->
@@ -231,30 +231,8 @@
     }
 </div>
 
-<link rel="stylesheet" href="~/css/club.css" />
+<link rel="stylesheet" href="~/css/club.css"  asp-append-version="true" />
 
 @section Scripts {
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const dropdown = document.getElementById('selectedClubDropdown');
-            const logoPreview = document.getElementById('claimLogoPreview');
-            const descPreview = document.getElementById('claimClubDesc');
-
-            if (dropdown) {
-                dropdown.addEventListener('change', function () {
-                    const selectedOption = dropdown.options[dropdown.selectedIndex];
-                    const logoUrl = selectedOption.getAttribute('data-logo');
-                    const description = selectedOption.getAttribute('data-desc');
-
-                    if (dropdown.value && logoUrl) {
-                        logoPreview.src = logoUrl;
-                        descPreview.textContent = description || "No description available.";
-                    } else {
-                        logoPreview.src = '/images/default-club.png';
-                        descPreview.textContent = "Select a club to view details";
-                    }
-                });
-            }
-        });
-    </script>
+    <script src="~/js/clubs-manage.js" asp-append-version="true"></script>
 }
