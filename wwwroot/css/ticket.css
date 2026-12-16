@@ -1,4 +1,4 @@
-﻿
+
 :root {
     --navy-deepest: #04071C;
     --navy-deep: #050A2E;
@@ -287,9 +287,9 @@ body {
     }
 
     .zone-card:hover {
-        transform: translateY(-8px) rotateX(2deg);
+        transform: translateY(-3px);
         border-color: rgba(227, 166, 73, 0.5);
-        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(227, 166, 73, 0.08);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
     }
 
 .ticket-sample-img {
@@ -471,7 +471,7 @@ body {
     border: 1px solid rgba(227, 166, 73, 0.35);
     border-radius: 24px;
     padding: 32px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .scanner-title {

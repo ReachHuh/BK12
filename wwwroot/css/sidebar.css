@@ -1,4 +1,4 @@
-﻿:root {
+:root {
     --sb-bg: #0a0a2e;
     --sb-bg-soft: #12123e;
     --sb-text: #ffffff;
@@ -41,6 +41,7 @@ body {
     width: var(--sb-width);
     background: var(--sb-bg);
     color: var(--sb-text);
+    border-right: 1px solid var(--bk-line);
     padding: 1.25rem .75rem 2rem;
     font-family: "Segoe UI", Inter, system-ui, sans-serif;
     overflow-y: auto;
@@ -70,8 +71,8 @@ body {
         gap: .9rem;
         color: var(--sb-text);
         text-decoration: none;
-        font-weight: 600;
-        font-size: .95rem;
+        font-weight: 500;
+        font-size: .9rem;
     }
 
     .sidebar i.bi {
@@ -111,19 +112,19 @@ body {
     margin: 2px .5rem;
     padding: .75rem .9rem;
     border-radius: var(--sb-radius);
-    transition: background .15s ease, padding-left .15s ease;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
     border: 1px solid transparent;
 }
 
     .sidebar-list a:hover {
         background: var(--sb-hover);
-        padding-left: 1.15rem;
+        color: var(--sb-gold);
     }
 
     .sidebar-list a.active {
         background: var(--sb-gold-soft);
-        border: 1px solid var(--sb-gold);
-        box-shadow: inset 3px 0 0 var(--sb-gold), 0 0 12px rgba(233, 169, 59, .35);
+        border: 1px solid rgba(233, 169, 59, .3);
+        box-shadow: inset 3px 0 0 var(--sb-gold);
     }
 
 /* ---------- Admin menu (collapsible card) ---------- */

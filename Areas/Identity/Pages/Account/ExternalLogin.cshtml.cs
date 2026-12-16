@@ -31,13 +31,15 @@ public class ExternalLoginModel : PageModel
     private readonly IUserEmailStore<_bk12.Data.ApplicationUser> _emailStore;
     private readonly IEmailSender _emailSender;
     private readonly ILogger<ExternalLoginModel> _logger;
+    private readonly OtpHelperService _otpHelperService;
 
     public ExternalLoginModel(
-        SignInManager<_bk12.Data.ApplicationUser> signInManager,
-        UserManager<_bk12.Data.ApplicationUser> userManager,
-        IUserStore<_bk12.Data.ApplicationUser> userStore,
-        ILogger<ExternalLoginModel> logger,
-        IEmailSender emailSender)
+    SignInManager<_bk12.Data.ApplicationUser> signInManager,
+    UserManager<_bk12.Data.ApplicationUser> userManager,
+    IUserStore<_bk12.Data.ApplicationUser> userStore,
+    ILogger<ExternalLoginModel> logger,
+    IEmailSender emailSender,
+    OtpHelperService otpHelperService)
     {
         _signInManager = signInManager;
         _userManager = userManager;
@@ -45,44 +47,23 @@ public class ExternalLoginModel : PageModel
         _emailStore = GetEmailStore();
         _logger = logger;
         _emailSender = emailSender;
+        _otpHelperService = otpHelperService;
     }
 
-    /// <summary>
-    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-    ///     directly from your code. This API may change or be removed in future releases.
-    /// </summary>
     [BindProperty]
     public InputModel Input { get; set; } = default!;
 
-    /// <summary>
-    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-    ///     directly from your code. This API may change or be removed in future releases.
-    /// </summary>
     public string? ProviderDisplayName { get; set; }
 
-    /// <summary>
-    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-    ///     directly from your code. This API may change or be removed in future releases.
-    /// </summary>
     public string? ReturnUrl { get; set; }
 
-    /// <summary>
-    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-    ///     directly from your code. This API may change or be removed in future releases.
-    /// </summary>
+
     [TempData]
     public string? ErrorMessage { get; set; }
 
-    /// <summary>
-    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-    ///     directly from your code. This API may change or be removed in future releases.
-    /// </summary>
     public class InputModel
     {
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
+
         [Required]
         [EmailAddress]
         public string Email { get; set; } = default!;
@@ -169,6 +150,10 @@ public class ExternalLoginModel : PageModel
         if (ModelState.IsValid)
         {
             var user = CreateUser();
+            if (user.Id == Guid.Empty)
+            {
+                user.Id = Guid.NewGuid();
+            }
 
             await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
             await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
@@ -185,27 +170,26 @@ public class ExternalLoginModel : PageModel
                 result = await _userManager.AddLoginAsync(user, info);
                 if (result.Succeeded)
                 {
-                    _logger.LogInformation("User created an account using {Name} provider.", info.LoginProvider);
+                    _logger.LogInformation(
+                        "User created an account using {Name} provider.",
+                        info.LoginProvider);
 
-                    var userId = await _userManager.GetUserIdAsync(user);
-                    var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                    code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-                    var callbackUrl = Url.Page(
-                        "/Account/ConfirmEmail",
-                        pageHandler: null,
-                        values: new { area = "Identity", userId = userId, code = code },
-                        protocol: Request.Scheme)!;
+                    // STEP 1: Generate and send OTP
+                    await _otpHelperService.GenerateAndSendOtpAsync(
+                        user.Id,
+                        Input.Email,
+                        "Register"
+                    );
 
-                    await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
-                        $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
-
-                    if (_userManager.Options.SignIn.RequireConfirmedAccount)
-                    {
-                        return RedirectToPage("./RegisterConfirmation", new { Email = Input.Email });
-                    }
-
-                    await _signInManager.SignInAsync(user, isPersistent: false, info.LoginProvider);
-                    return LocalRedirect(returnUrl);
+                    // STEP 2: Redirect to OTP verification page
+                    return RedirectToAction(
+                        "VerifyOtp",
+                        "Account",
+                        new
+                        {
+                            userId = user.Id,
+                            purpose = "Register"
+                        });
                 }
             }
             foreach (var error in result.Errors)

@@ -10,7 +10,7 @@
     }
 
     .khqr-inline-panel {
-        max-width: 340px;
+        max-width: 300px;
         margin: 0 auto;
     }
 
@@ -19,15 +19,17 @@
         width: 100%;
         overflow: hidden;
         background: #fff;
-        border-radius: 20px;
-        box-shadow: 0 14px 34px rgba(0, 0, 0, .4);
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
         color: #000;
+        color-scheme: light;
+        --bs-secondary-color: #64748B;
         font-family: "Nunito Sans", Arial, sans-serif;
     }
 
     .khqr-card__header {
         position: relative;
-        height: 56px;
+        height: 46px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -48,13 +50,13 @@
     .khqr-card__logo {
         display: block;
         width: 42%;
-        max-width: 112px;
+        max-width: 96px;
         height: auto;
         object-fit: contain;
     }
 
     .khqr-card__body {
-        padding: 18px 24px 20px;
+        padding: 16px 18px;
     }
 
     .khqr-card__qr-wrap {
@@ -84,3 +86,47 @@
         place-items: center;
         pointer-events: none;
     }
+
+/* Keep payment states and actions comfortable inside the compact card. */
+.khqr-card__body > .d-flex {
+    flex-wrap: wrap;
+    row-gap: .5rem;
+}
+
+.khqr-card__body .btn {
+    font-size: .75rem;
+    line-height: 1.5;
+    padding-block: .45rem;
+    max-width: 100%;
+    white-space: normal;
+}
+
+.khqr-card .btn-outline-secondary {
+    --bs-btn-color: #64748B;
+    --bs-btn-border-color: #b8b8b8;
+    --bs-btn-hover-color: #000;
+    --bs-btn-hover-bg: #eceef1;
+    --bs-btn-hover-border-color: #64748B;
+    --bs-btn-active-color: #000;
+    --bs-btn-active-bg: #eceef1;
+    --bs-btn-active-border-color: #64748B;
+}
+
+.khqr-card #khqrPollStatus,
+.khqr-card #khqrPaidMessage {
+    font-size: .75rem;
+    line-height: 1.5;
+}
+
+.khqr-card #khqrTimerText {
+    font-variant-numeric: tabular-nums;
+    font-size: .8rem;
+}
+
+.khqr-card .paid-check-badge {
+    width: 56px;
+    height: 56px;
+    margin-inline: auto;
+    font-size: 1.75rem;
+    box-shadow: none;
+}

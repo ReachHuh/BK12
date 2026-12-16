@@ -31,6 +31,7 @@
                 <li><a asp-controller="Admin" asp-action="Approvals" class="@Active("Admin", "Approvals")"><i class="bi bi-calendar2-event-fill" aria-hidden="true"></i>Approvals</a></li>
                 <li><a asp-controller="Admin" asp-action="Approved" class="@Active("Admin", "Approved")"><i class="bi bi-database-fill-gear" aria-hidden="true"></i>Approved Records</a></li>
                 <li><a asp-controller="Admin" asp-action="Requests" class="@Active("Admin", "Requests")"><i class="bi bi-clock-history" aria-hidden="true"></i>Requests History</a></li>
+                <li><a asp-controller="Ticket" asp-action="Transaction" class="@Active("Ticket", "Transaction")"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>My Transactions</a></li>
             </ul>
         </div>
     }
@@ -69,7 +70,6 @@
         <div class="sidebar-section">My Account</div>
         <ul class="sidebar-list">
             <li><a asp-controller="Ticket" asp-action="My_Ticket" class="@Active("Ticket", "My_Ticket")"><i class="bi bi-ticket-perforated" aria-hidden="true"></i>My Tickets</a></li>
-            <li><a asp-controller="Ticket" asp-action="Transaction" class="@Active("Ticket", "Transaction")"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>My Transactions</a></li>
         </ul>
     }
 </nav>

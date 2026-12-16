@@ -1,30 +1,42 @@
+/* ===== OTP PAGE ===== */
 .otp-page {
-        position: relative;
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        background: radial-gradient(1200px 600px at 20% 20%, #0d1440 0%, var(--bk-navy) 55%);
-        overflow: hidden;
-        font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    --otp-gold: var(--bk-gold, #e8b93c);
+    --otp-text: var(--bk-text, #ffffff);
+    --otp-muted: var(--bk-muted, #94a3b8);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: #0b1225;
+    color: var(--otp-text);
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+    .otp-page *,
+    .otp-page *::before,
+    .otp-page *::after {
+        box-sizing: border-box;
     }
 
-    .otp-back {
-        position: absolute;
-        top: 1.75rem;
-        right: 1.75rem;
-        z-index: 5;
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        border: 2px solid #3a6bd6;
-        background: transparent;
-        color: var(--bk-text);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: background 0.15s ease, transform 0.15s ease;
-    }
+/* ===== BACK BUTTON ===== */
+.otp-back {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    z-index: 10;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #17223a;
+    border: 1px solid #293550;
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    transition: background 0.2s;
+}
 
     .otp-back svg {
         width: 20px;
@@ -32,215 +44,235 @@
     }
 
     .otp-back:hover {
-        background: rgba(58, 107, 214, 0.15);
-        transform: translateX(-2px);
+        background: #253452;
     }
 
-    .otp-watermark {
-        position: absolute;
-        left: -4%;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 42%;
-        max-width: 460px;
-        opacity: 0.12;
-        pointer-events: none;
-        z-index: 0;
+/* Hide unnecessary background watermark */
+.otp-watermark {
+    display: none;
+}
+
+/* ===== MAIN SECTION ===== */
+.otp-main {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 90px 20px 60px;
+}
+
+/* ===== OTP CARD ===== */
+.otp-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 32px;
+    background: #141f34;
+    border: 1px solid #26334b;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+}
+
+/* ===== TITLE ===== */
+.otp-title {
+    margin: 0 0 32px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #ffffff;
+}
+
+    .otp-title .accent {
+        color: var(--otp-gold);
     }
 
-    .otp-watermark img {
-        width: 100%;
-        height: auto;
-        display: block;
+/* ===== OTP INPUTS ===== */
+.otp-inputs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-bottom: 28px;
+}
+
+.otp-box {
+    flex: 1;
+    min-width: 0;
+    max-width: 52px;
+    height: 56px;
+    background: #0d1729;
+    border: 1px solid #34415b;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+    .otp-box:focus {
+        border-color: var(--otp-gold);
+        box-shadow: 0 0 0 2px rgba(232, 185, 60, 0.12);
     }
 
-    .otp-main {
-        position: relative;
-        z-index: 2;
-        flex: 1;
+/* ===== VERIFY BUTTON ===== */
+.otp-verify-btn {
+    width: 100%;
+    height: 48px;
+    background: var(--otp-gold);
+    border: none;
+    border-radius: 8px;
+    color: #101827;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+    .otp-verify-btn:hover {
+        background: #f2c85d;
+    }
+
+    .otp-verify-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+/* ===== RESEND OTP ===== */
+.otp-resend {
+    margin: 24px 0 0;
+    color: var(--otp-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+    .otp-resend a {
+        margin-left: 5px;
+        color: var(--otp-gold);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .otp-resend a:hover {
+            text-decoration: underline;
+        }
+
+/* ===== FOOTER ===== */
+.otp-footer {
+    width: 100%;
+    padding: 24px 20px;
+    background: #101a2d;
+    border-top: 1px solid #243149;
+}
+
+/* Footer Branding */
+.otp-footer-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.otp-footer-crest {
+    height: 34px;
+    width: auto;
+}
+
+.otp-footer-divider {
+    color: #44516b;
+    font-size: 20px;
+}
+
+.otp-footer-logo {
+    height: 30px;
+    width: auto;
+}
+
+/* Social Icons */
+.otp-footer-social {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+    .otp-footer-social a {
+        width: 32px;
+        height: 32px;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 4rem 1.5rem;
+        border: 1px solid #34415b;
+        border-radius: 50%;
+        color: #cbd5e1;
+        text-decoration: none;
+        transition: background 0.2s;
+    }
+
+        .otp-footer-social a svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .otp-footer-social a:hover {
+            background: #253452;
+            color: white;
+        }
+
+/* Footer Legal */
+.otp-footer-legal {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    color: var(--otp-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 480px) {
+
+    .otp-main {
+        padding: 80px 16px 40px;
     }
 
     .otp-card {
-        width: 100%;
-        max-width: 460px;
-        background: var(--bk-navy-2);
-        border: 1px solid var(--bk-line);
-        border-radius: 20px;
-        padding: 2.75rem 2.5rem;
-        text-align: center;
-        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.45);
+        padding: 32px 20px;
+        border-radius: 14px;
     }
 
     .otp-title {
-        margin: 0 0 2.25rem;
-        font-size: 1.6rem;
-        font-weight: 700;
-        color: var(--bk-text);
-    }
-
-    .otp-title .accent {
-        color: var(--bk-gold);
+        font-size: 21px;
+        margin-bottom: 28px;
     }
 
     .otp-inputs {
-        display: flex;
-        justify-content: center;
-        gap: 0.65rem;
-        margin-bottom: 2rem;
+        gap: 6px;
     }
 
     .otp-box {
-        width: 56px;
-        height: 68px;
-        border-radius: 12px;
-        border: 1.5px solid var(--bk-gold);
-        background: var(--bk-navy);
-        color: var(--bk-gold);
-        font-size: 1.6rem;
-        font-weight: 700;
-        text-align: center;
-        outline: none;
-        transition: box-shadow 0.15s ease, border-color 0.15s ease;
+        height: 50px;
+        font-size: 20px;
     }
 
-    .otp-box:focus {
-        border-color: #f5cf6a;
-        box-shadow: 0 0 0 3px rgba(232, 185, 60, 0.25);
+    .otp-back {
+        top: 16px;
+        right: 16px;
     }
 
-    .otp-verify-btn {
-        width: 100%;
-        padding: 0.9rem 1rem;
-        border-radius: 999px;
-        border: 1.5px solid var(--bk-gold);
-        background: transparent;
-        color: var(--bk-text);
-        font-size: 1rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .otp-verify-btn:hover {
-        background: var(--bk-gold);
-        color: var(--bk-navy-2);
-    }
-
-    .otp-resend {
-        margin: 1.75rem 0 0;
-        font-size: 0.9rem;
-        color: var(--bk-text);
-    }
-
-    .otp-resend a {
-        color: var(--bk-gold);
-        font-weight: 700;
-        text-decoration: none;
-        margin-left: 0.35rem;
-    }
-
-    .otp-resend a:hover {
-        text-decoration: underline;
-    }
-
-    /* ---------- footer ---------- */
     .otp-footer {
-        position: relative;
-        z-index: 2;
-        background: var(--bk-navy-2);
-        border-top: 1px solid var(--bk-line);
-        padding: 2.25rem 1.5rem 1.5rem;
-    }
-
-    .otp-footer-brand {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.85rem;
-        margin-bottom: 1rem;
-    }
-
-    .otp-footer-crest {
-        height: 40px;
-        width: auto;
-    }
-
-    .otp-footer-divider {
-        color: var(--bk-line);
-        font-size: 1.4rem;
-    }
-
-    .otp-footer-logo {
-        height: 34px;
-        width: auto;
-    }
-
-    .otp-footer-social {
-        display: flex;
-        justify-content: center;
-        gap: 0.75rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .otp-footer-social a {
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        border: 1.5px solid #2f5dd6;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--bk-text);
-        transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .otp-footer-social a svg {
-        width: 16px;
-        height: 16px;
-    }
-
-    .otp-footer-social a:hover {
-        background: #2f5dd6;
-        color: #fff;
+        padding: 20px 16px;
     }
 
     .otp-footer-legal {
-        max-width: 1100px;
-        margin: 0 auto;
-        padding-top: 1.25rem;
-        border-top: 1px solid var(--bk-line);
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.75rem 1.5rem;
-        align-items: center;
-        justify-content: space-between;
-        font-size: 0.8rem;
-        color: var(--bk-muted);
+        font-size: 11px;
     }
-
-    /* ---------- responsive ---------- */
-    @media (max-width: 560px) {
-        .otp-box {
-            width: 44px;
-            height: 56px;
-            font-size: 1.3rem;
-        }
-
-        .otp-card {
-            padding: 2.25rem 1.5rem;
-        }
-
-        .otp-watermark {
-            width: 70%;
-            opacity: 0.08;
-        }
-
-        .otp-footer-legal {
-            justify-content: center;
-            text-align: center;
-        }
-    }
+}

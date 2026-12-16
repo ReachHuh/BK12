@@ -35,6 +35,9 @@ body {
     min-height: 100vh;
     background: linear-gradient(180deg, #0f1731 0%, var(--bk-navy) 42%);
     color: var(--bk-text);
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
 }
 
 section {
@@ -43,14 +46,14 @@ section {
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-select:focus, .form-check-input:focus {
     border-color: var(--bk-gold);
-    box-shadow: 0 0 0 .2rem rgba(232, 185, 60, .3);
+    box-shadow: 0 0 0 .2rem rgba(232, 185, 60, .16);
 }
 
 .bk-navbar {
     background: linear-gradient(120deg, var(--bk-navy-2), #0d1530);
-    border-top: 3px solid var(--bk-gold);
+    border-top: 2px solid var(--bk-gold);
     border-bottom: 1px solid var(--bk-line);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, .28);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .16);
     padding-block: .9rem;
 }
 
@@ -147,7 +150,7 @@ section {
     border-radius: 14px;
     border: 1px solid var(--bk-line);
     background: var(--bk-navy-2);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .28);
     overflow: visible;
     transform-origin: top right;
     animation: bk-pop .12s ease-out;
@@ -416,7 +419,7 @@ button.bk-role-item:hover {
     background: var(--bk-navy-2);
     border: 1px solid var(--bk-line);
     border-radius: 20px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, .4);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
     position: relative;
     overflow: hidden;
 }
@@ -478,7 +481,7 @@ button.bk-role-item:hover {
     background: var(--bk-navy-2);
     border: 1px solid var(--bk-line);
     border-radius: 20px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, .4);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
 }
 
 .bk-privacy-sidebar {
